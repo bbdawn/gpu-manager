@@ -38,9 +38,28 @@ MIG 프로파일 조회
 - NVIDIA H100
 - NVIDIA B300
 
+## 빌드
+
+대상 GPU 서버는 Linux(x86_64 또는 arm64)입니다. macOS 등 다른 OS에서 빌드할 경우
+크로스 컴파일이 필요합니다.
+
+```bash
+# x86_64 Linux 서버
+GOOS=linux GOARCH=amd64 go build -o gpu-manager
+
+# ARM Linux 서버
+GOOS=linux GOARCH=arm64 go build -o gpu-manager
+```
+
+서버 아키텍처는 `uname -m`으로 확인할 수 있습니다 (`x86_64` → amd64, `aarch64` → arm64).
+빌드 후 `file gpu-manager`로 `ELF 64-bit ... executable`이 출력되는지 확인하세요.
+`Mach-O`가 나오면 macOS용 바이너리이므로 Linux에서 실행되지 않습니다.
+
 ## 사용법
 
 ```bash
+scp gpu-manager root@<host>:/path/to/gpu-manager/
+ssh root@<host> 'chmod +x /path/to/gpu-manager/gpu-manager'
 ./gpu-manager
 ```
 
