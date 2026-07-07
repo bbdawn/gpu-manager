@@ -106,6 +106,9 @@ gpu-manager
 | `virsh` (libvirt) | mdev ↔ VM 매핑 확인 |
 | `openstack` CLI | OpenStack 연동 기능(서버 목록, VM 검색 등) 사용 시 |
 
+`nvidia-smi mig`(GI/CI 생성·삭제), `mdevctl`, `virsh` 명령은 보통 root 권한이 있어야
+실행되므로, gpu-manager는 root로 실행하는 것을 전제로 합니다.
+
 ## 환경
 
 - OS: Ubuntu 22.04
@@ -120,6 +123,8 @@ gpu-manager
 - NVIDIA B300
 
 ## 빌드
+
+빌드 환경에는 Go 1.26.1 이상이 설치되어 있어야 합니다 (`go.mod` 기준).
 
 대상 GPU 서버는 Linux(x86_64 또는 arm64)입니다. macOS 등 다른 OS에서 빌드할 경우
 크로스 컴파일이 필요합니다.
@@ -175,3 +180,8 @@ ssh root@<host> 'chmod +x /path/to/gpu-manager/gpu-manager'
 ```bash
 export GPU_MANAGER_OPENSTACK_OPENRC=/절대/경로/openrc
 ```
+
+## 라이선스
+
+별도 명시된 라이선스가 없는 사적 저작물(All rights reserved)입니다.
+소스 열람은 가능하나, 저작권자의 명시적 허가 없이 복제·수정·재배포·상업적 이용을 할 수 없습니다.
