@@ -1,0 +1,1412 @@
+/* 공용 부품 스타일. 색과 치수는 styles/tokens.css 의 변수만 쓴다. */
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: currentColor;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--gap);
+}
+.splitMain {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+/* 두 열의 높이를 맞춘다: 본문 열의 마지막 패널이 남는 높이를 채운다. */
+.splitMain > .panel:last-child {
+  flex: 1;
+}
+/* 보조 열은 패널 여러 개를 한 장으로 묶고 구분선으로만 나눈다. */
+.splitSide {
+  flex: 1 1 384px;
+  max-width: 400px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--layer-01);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+.splitSide > .panel {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.splitSide > .panel + .panel {
+  border-top: 1px solid var(--border-subtle);
+}
+.splitSide > :not(.panel) {
+  margin: 0 16px 16px;
+}
+.grid {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pageHead {
+  min-height: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pageTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pageTitle h1 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.crumb {
+  color: var(--text-subtle);
+}
+.crumbSep {
+  color: var(--text-placeholder);
+}
+
+.panel {
+  background: var(--layer-01);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.panelTitle {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.subTitle {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+/* 요약 수치: 카드 여러 장 대신 한 줄짜리 띠로 보여준다. */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--layer-01);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+  padding: 12px 0;
+}
+.tile {
+  flex: 1 1 150px;
+  min-width: 0;
+  padding: 2px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tile + .tile {
+  border-left: 1px solid var(--border-subtle);
+}
+.tileRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.tileLabel {
+  color: var(--text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tileValue {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tileSub {
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--text-subtle);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table th,
+.table td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 14px;
+  line-height: 20px;
+  vertical-align: middle;
+  font-weight: 400;
+}
+.table thead th {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-subtle);
+  background: var(--layer-02);
+  border-bottom-color: var(--border-default);
+  white-space: nowrap;
+}
+.table tbody th {
+  white-space: nowrap;
+}
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table .right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.table tr.selected th,
+.table tr.selected td {
+  background: var(--brand-bg-hover);
+}
+.table tr.selected th {
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.tag {
+  font-size: 12px;
+  line-height: 14px;
+  border-radius: var(--radius-pill);
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.tag-gray {
+  color: var(--tag-gray-text);
+  background: var(--tag-gray-bg);
+}
+.tag-blue {
+  color: var(--brand-strong);
+  background: var(--tag-blue-bg);
+}
+.tag-green {
+  color: var(--ok);
+  background: var(--tag-green-bg);
+}
+.tag-red {
+  color: var(--bad);
+  background: var(--tag-red-bg);
+}
+
+/* 상태는 색과 모양을 함께 쓴다: 정상 원, 주의 사각형, 장애 마름모. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: var(--radius-pill);
+}
+.dot-ok {
+  background: var(--ok);
+}
+.dot-warn {
+  background: var(--warn);
+  border-radius: 2px;
+}
+.dot-bad {
+  background: var(--bad);
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+.dot-info {
+  background: var(--brand-strong);
+}
+.dot-off {
+  background: var(--off);
+}
+.status-bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-default);
+  background: var(--layer-01);
+  color: var(--text-default);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--layer-02);
+  color: var(--text-default);
+  text-decoration: none;
+}
+.btnPrimary {
+  border-color: var(--brand-strong);
+  background: var(--brand-strong);
+  color: #ffffff;
+  font-weight: 600;
+}
+.btnPrimary:hover {
+  background: var(--brand-text);
+  color: #ffffff;
+}
+.btnDanger {
+  color: var(--bad);
+}
+.btnDanger:hover {
+  color: var(--bad);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--brand-strong);
+}
+.link:hover {
+  color: var(--brand-text);
+  text-decoration: underline;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dim {
+  color: var(--text-subtle);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.barTrack {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+  overflow: hidden;
+  display: inline-block;
+}
+.barFill {
+  display: block;
+  height: 6px;
+  background: var(--brand);
+}
+.bar-ok {
+  background: var(--ok);
+}
+.bar-warn {
+  background: var(--warn);
+}
+.bar-bad {
+  background: var(--bad);
+}
+.barLabel {
+  font-variant-numeric: tabular-nums;
+}
+
+.slices {
+  display: inline-flex;
+  gap: 2px;
+  white-space: nowrap;
+}
+.slice {
+  display: inline-block;
+  height: 16px;
+  border-radius: 2px;
+}
+.slice-used {
+  background: var(--brand);
+}
+.slice-free {
+  background: var(--border-subtle);
+}
+.slice-other {
+  background: #73b0fb;
+}
+.slice-warn {
+  background: var(--warn);
+}
+
+.kv {
+  display: grid;
+  gap: 8px 12px;
+}
+.kv dt {
+  color: var(--text-subtle);
+}
+.kv dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  padding: 12px;
+  border-radius: var(--radius-panel);
+  font-size: 13px;
+  line-height: 18px;
+}
+.note-gray {
+  background: var(--layer-02);
+}
+.note-blue {
+  background: var(--brand-bg);
+}
+.note-red {
+  background: var(--bad-bg);
+}
+.note-green {
+  background: var(--ok-bg);
+}
+
+.code {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-panel);
+  background: var(--layer-02);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.checklist li {
+  display: flex;
+  gap: 8px;
+}
+.checkBody {
+  min-width: 0;
+}
+.checkSub {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-subtle);
+}
+.check-ok {
+  color: var(--ok);
+}
+.check-bad {
+  color: var(--bad);
+}
+.check-skip {
+  color: var(--text-placeholder);
+}
+.check-warn {
+  color: #3d3e40;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.step {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border-subtle);
+  background: var(--layer-01);
+}
+.stepNow {
+  border: 2px solid var(--brand);
+  background: var(--brand-bg);
+}
+.stepLabel {
+  display: block;
+  font-weight: 600;
+}
+.step-done {
+  color: var(--ok);
+}
+.step-now {
+  color: var(--brand-strong);
+}
+.step-todo {
+  color: var(--text-placeholder);
+}
+.step-fail {
+  color: var(--bad);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.search {
+  flex: 1 1 200px;
+  max-width: 290px;
+  height: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 0 12px;
+  background: var(--layer-01);
+}
+.search::placeholder {
+  color: var(--text-placeholder);
+}
+.filter {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--layer-01);
+}
+.filterOn {
+  border-color: var(--brand);
+  background: var(--brand-bg);
+  color: var(--brand-text);
+}
+.spacer {
+  flex: 1;
+}
+
+.select {
+  height: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 0 8px;
+  background: var(--layer-01);
+}
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fieldset legend {
+  padding: 0 0 6px;
+  color: var(--text-subtle);
+}
+.radio {
+  display: flex;
+  gap: 8px;
+}
+.radio input {
+  margin: 2px 0 0;
+}
+.radioCard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  margin-bottom: 2px;
+}
+.radioCardOn {
+  border: 2px solid var(--brand);
+  background: var(--brand-bg);
+  padding: 9px 11px;
+}
+.radioCardOff {
+  border-color: var(--border-subtle);
+  color: var(--text-subtle);
+}
+.radioCard input {
+  margin: 0;
+}
+.grow {
+  flex: 1;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field span {
+  color: var(--text-subtle);
+}
+.field input {
+  height: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 0 12px;
+  background: var(--layer-01);
+}
+.field input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.methodCard {
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border-default);
+  background: var(--layer-01);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.methodCardOn {
+  border: 2px solid var(--brand);
+  background: var(--brand-bg);
+  padding: 11px;
+}
+.methodTitle {
+  font-weight: 600;
+}
+.methodCardOn .methodTitle {
+  color: var(--brand-text);
+}
+.methodSub {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-subtle);
+}
+
+.chip {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-default);
+  background: var(--layer-01);
+  font-size: 12px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.chip-blue {
+  border-color: var(--brand);
+  background: var(--brand-bg);
+  color: var(--brand-text);
+}
+.chip-warn {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+.numa {
+  flex: 1 1 300px;
+  min-width: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--layer-02);
+}
+.numaHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.numaHead strong {
+  font-weight: 600;
+}
+.numaGroup {
+  background: var(--layer-01);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.numaGroupTitle {
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--text-subtle);
+}
+.numaChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.spark {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sparkHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sparkValue {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sparkAxis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--text-subtle);
+}
+.sparkChart {
+  height: 64px;
+}
+
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+.trailItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.trailItem svg {
+  width: 16px;
+  height: 16px;
+}
+.pageHeadTrail {
+  min-height: 40px;
+  margin-top: -12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-default);
+}
+.tab {
+  padding: 8px 12px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-subtle);
+}
+.tab:hover {
+  color: var(--text-default);
+  text-decoration: none;
+}
+.tabOn,
+.tabOn:hover {
+  border-bottom-color: var(--brand);
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+.rackCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.rackCard {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-default);
+  background: var(--layer-01);
+}
+.rackCard:hover {
+  border-color: var(--brand);
+  color: var(--text-default);
+  text-decoration: none;
+}
+.rackCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rackCardHead strong {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.rackMeter {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+.rackMeter dt {
+  color: var(--text-subtle);
+}
+
+.rack {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-panel);
+  background: var(--layer-02);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rackSlot {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.rackU {
+  width: 56px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 12px;
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.rackDev {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border-default);
+  background: var(--layer-01);
+  font-size: 13px;
+  color: var(--text-default);
+}
+a.rackDev:hover {
+  border-color: var(--brand);
+  text-decoration: none;
+  color: var(--text-default);
+}
+.rackDev-gpu {
+  border-color: var(--brand);
+  background: var(--brand-bg);
+  font-weight: 600;
+}
+.rackDev-switch {
+  background: var(--tag-gray-bg);
+}
+.rackDev-pdu {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+}
+.rackDev-empty {
+  border-style: dashed;
+  background: none;
+  color: var(--text-subtle);
+}
+.rackDevNote {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+.table td a {
+  white-space: nowrap;
+}
+
+.zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.zone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zoneRacks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.zoneRacks .rackCard {
+  width: 164px;
+}
+
+.tabBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-default);
+  margin-top: -6px;
+}
+.tabBar .tabs {
+  border-bottom: 0;
+  align-self: flex-end;
+}
+.tabBar .actions {
+  padding-bottom: 6px;
+}
+button.tab {
+  border-width: 0 0 2px;
+  border-style: solid;
+  border-color: transparent;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+}
+button.tabOn {
+  border-bottom-color: var(--brand);
+  font-weight: 600;
+}
+.tabBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(21, 22, 24, 0.45);
+}
+.dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--layer-01);
+  color: var(--text-default);
+  box-shadow: 0 12px 32px rgba(21, 22, 24, 0.24);
+  overflow: auto;
+}
+.dialog::backdrop {
+  background: transparent;
+}
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 12px 20px;
+}
+.dialogClose {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-subtle);
+  cursor: pointer;
+}
+.dialogClose:hover {
+  background: var(--layer-02);
+  color: var(--text-default);
+}
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 20px 16px;
+}
+.dialogFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.formRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.formLabel {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.formHint {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-subtle);
+}
+.formRow input,
+.formRow select,
+.formListItem input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--layer-01);
+  color: var(--text-default);
+  font: inherit;
+}
+.formRow input:disabled {
+  background: var(--layer-02);
+  color: var(--text-subtle);
+}
+.formRow input:focus-visible,
+.formRow select:focus-visible,
+.formListItem input:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -1px;
+}
+.formCols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.formList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.formList legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+.formListItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.formListItem input {
+  flex: 1;
+  min-width: 0;
+}
+.formListNote {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+.formRemove {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--layer-01);
+  color: var(--text-subtle);
+  cursor: pointer;
+}
+.formRemove:hover:not(:disabled) {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.formRemove:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.formAdd {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px 0 6px;
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--brand-strong);
+  font: inherit;
+  cursor: pointer;
+}
+.formAdd:hover {
+  border-color: var(--brand);
+  background: var(--brand-bg);
+}
+
+.iconBtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-subtle);
+  cursor: pointer;
+}
+.iconBtn:hover {
+  background: var(--brand-bg);
+  color: var(--brand-strong);
+}
+.iconBtn svg {
+  width: 18px;
+  height: 18px;
+}
+.entity {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+}
+.entity + .entity {
+  border-top: 1px solid var(--border-subtle);
+}
+.entity:first-of-type {
+  padding-top: 0;
+}
+.entity:last-of-type {
+  padding-bottom: 0;
+}
+.entityHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.entityTitle {
+  font-weight: 600;
+}
+.entityAction {
+  margin-left: auto;
+  display: inline-flex;
+}
+.entity .row {
+  gap: 6px;
+}
+
+/* 좁은 자리의 표: 머리글 행을 숨기고 행마다 "항목: 값" 목록으로 보여준다. */
+.tableStacked,
+.tableStacked tbody,
+.tableStacked tr {
+  display: block;
+}
+.tableStacked thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tableStacked tbody tr {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.tableStacked tbody tr:last-child {
+  border-bottom: 0;
+}
+.tableStacked tbody th,
+.tableStacked tbody td {
+  display: grid;
+  grid-template-columns: minmax(84px, 34%) minmax(0, 1fr);
+  gap: 8px;
+  padding: 3px 10px;
+  border: 0;
+  white-space: normal;
+  text-align: left;
+}
+.tableStacked tbody th::before,
+.tableStacked tbody td::before {
+  content: attr(data-label);
+  color: var(--text-subtle);
+  font-size: 13px;
+  font-weight: 400;
+}
+.tableStacked tbody th {
+  font-weight: 600;
+}
+.tableStacked tr.selected {
+  background: var(--brand-bg-hover);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+.tableStacked tr.selected th {
+  box-shadow: none;
+}
+.cellBody {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tabs {
+  flex-wrap: wrap;
+}
+@media (max-width: 1239px) {
+  .splitSide {
+    max-width: none;
+  }
+}
+
+/* 표의 틀: 머리글, 본문, 페이지 이동을 한 테두리 안에 둔다. */
+.tableFrame {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  min-width: 0;
+}
+.table th:first-child,
+.table td:first-child {
+  padding-left: 14px;
+}
+.table th:last-child,
+.table td:last-child {
+  padding-right: 14px;
+}
+.table tbody tr:hover td,
+.table tbody tr:hover th {
+  background: var(--layer-02);
+}
+.table tbody tr.selected:hover td,
+.table tbody tr.selected:hover th {
+  background: var(--brand-bg-hover);
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px 8px 14px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+.pagerCount {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+.pagerSize select {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--layer-01);
+  color: var(--text-default);
+  font: inherit;
+  font-size: 13px;
+}
+.pagerNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.pagerBtn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-default);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pagerBtn svg {
+  width: 18px;
+  height: 18px;
+}
+.pagerBtn:hover:not(:disabled) {
+  background: var(--layer-02);
+}
+.pagerBtn:disabled {
+  color: var(--off);
+  cursor: default;
+}
+.pagerOn,
+.pagerOn:hover:not(:disabled) {
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  font-weight: 600;
+}
+.pagerGap {
+  padding: 0 2px;
+}
+.flip {
+  transform: scaleX(-1);
+}
+.tableStacked a {
+  white-space: normal;
+}
+.tableStacked tbody tr:hover td,
+.tableStacked tbody tr:hover th {
+  background: none;
+}
+
+.tableStacked tbody td *,
+.tableStacked tbody th * {
+  white-space: normal;
+}
+.tableStacked thead th {
+  white-space: normal;
+}
+
+/* 자리가 빠듯한 표: 여백과 글자를 줄이고 셀 안에서 줄을 바꾼다. */
+.tableTight th,
+.tableTight td {
+  padding: 8px 6px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.tableTight thead th {
+  white-space: normal;
+  font-size: 12px;
+}
+.tableTight tbody th,
+.tableTight td a,
+.tableTight td span {
+  white-space: normal;
+}
+.tableTight td,
+.tableTight th {
+  overflow-wrap: anywhere;
+}
+.tableTight .right {
+  white-space: nowrap;
+}
+
+/* 빠듯한 표에서도 숫자, 주소, 막대의 값은 한 줄로 둔다. 막대는 값만 남기고 줄인다. */
+.tableTight td .barLabel,
+.tableTight td .num,
+.tableTight td .mono {
+  white-space: nowrap;
+}
+.tableTight td .mono {
+  font-size: 12px;
+}
+.tableTight .bar {
+  gap: 6px;
+}
+.tableTight .barTrack {
+  max-width: 36px;
+}
+
+/* 행을 눌러 고르는 표, 빈 결과, 알림 줄, 확인 창의 실행 내용 */
+.pickable {
+  cursor: pointer;
+}
+.pickable:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.empty {
+  padding: 28px 14px;
+  text-align: center;
+  color: var(--text-subtle);
+}
+.toasts {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  max-width: 420px;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: #1f2430;
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+.plan {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.methodCard {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.methodCard:hover {
+  border-color: var(--brand);
+}
+.linkBtn {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--brand-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.linkBtn:hover {
+  text-decoration: underline;
+}

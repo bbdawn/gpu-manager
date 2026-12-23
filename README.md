@@ -194,3 +194,18 @@ export GPU_MANAGER_OPENSTACK_OPENRC=/절대/경로/openrc
 
 별도 명시된 라이선스가 없는 사적 저작물(All rights reserved)입니다.
 소스 열람은 가능하나, 저작권자의 명시적 허가 없이 복제·수정·재배포·상업적 이용을 할 수 없습니다.
+
+## 웹 화면 (web/)
+
+다중 Host 관리용 웹 화면의 목업입니다. React + TypeScript + Vite로 만든 정적 SPA이며, 지금은 예시 데이터로만 동작합니다.
+
+```bash
+cd web
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # 결과물: web/dist
+```
+
+- 화면 23장은 `web/src/pages`에 있고, 대부분 값이 코드에 직접 들어 있는 목업입니다.
+- `노드 접속` 화면만 API 계층(`web/src/api`)과 목업 응답(`web/src/mocks`)을 거칩니다. 다른 화면을 실제 데이터로 바꿀 때 이 구조를 따릅니다.
+- `VITE_API_MOCK=false npm run dev`로 실행하면 `/api` 요청을 `localhost:8080`으로 넘깁니다. 서버는 아직 없습니다.

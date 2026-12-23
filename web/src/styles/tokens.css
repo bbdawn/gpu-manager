@@ -1,0 +1,38 @@
+/* CMP Design System (light) 토큰. 값은 디자인 시스템의 tokens.json 에서 가져왔다. */
+:root {
+  --layer-00: #f1f2f4;
+  --layer-01: #ffffff;
+  --layer-02: #f6f7f9;
+  --text-default: #151618;
+  --text-subtle: #565759;
+  --text-placeholder: #6f7072;
+  --border-subtle: #e2e3e5;
+  --border-default: #c9cacc;
+  --brand: #1d80f8;
+  --brand-strong: #2167d9;
+  --brand-text: #2256c7;
+  --brand-bg: #edf5fe;
+  --brand-bg-hover: rgba(29, 128, 248, 0.1);
+  --logo: #1a2e9c;
+  --ok: #1e8a1e;
+  --warn: #eb861a;
+  --bad: #bd1727;
+  --off: #a6a7a9;
+  --ok-bg: #eef8ee;
+  --warn-bg: #fdf3e7;
+  --bad-bg: #fcedee;
+  --tag-blue-bg: rgba(151, 197, 252, 0.32);
+  --tag-gray-bg: #e7e8ea;
+  --tag-gray-text: #38393b;
+  --tag-green-bg: rgba(159, 214, 158, 0.32);
+  --tag-red-bg: rgba(235, 152, 159, 0.32);
+  --shadow-panel: 0 1px 6px 0 rgba(0, 0, 0, 0.1);
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --radius-pill: 9999px;
+  --header-height: 48px;
+  --lnb-width: 256px;
+  --gap: 16px;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+}

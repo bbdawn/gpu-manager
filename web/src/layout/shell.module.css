@@ -1,0 +1,165 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  height: var(--header-height);
+  background: var(--layer-01);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--logo);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.brand:hover {
+  color: var(--logo);
+  text-decoration: none;
+}
+.badge {
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 400;
+  color: var(--tag-gray-text);
+  background: var(--tag-gray-bg);
+  border-radius: var(--radius-pill);
+  padding: 3px 8px;
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-subtle);
+}
+.body {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+}
+.nav {
+  flex: 1 1 224px;
+  max-width: var(--lnb-width);
+  background: var(--layer-01);
+  border-right: 1px solid var(--border-subtle);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-default);
+  text-align: left;
+}
+.item:hover {
+  background: var(--layer-02);
+  color: var(--text-default);
+  text-decoration: none;
+}
+.itemOpen {
+  font-weight: 600;
+}
+.itemOn,
+.itemOn:hover {
+  color: var(--brand-text);
+  font-weight: 600;
+  background: var(--brand-bg-hover);
+}
+.itemLabel {
+  flex: 1;
+}
+.chevron {
+  color: var(--text-placeholder);
+}
+.sub {
+  display: block;
+  padding: 7px 12px 7px 40px;
+  border-radius: 8px;
+  color: var(--text-subtle);
+}
+.sub:hover {
+  background: var(--layer-02);
+  color: var(--text-default);
+  text-decoration: none;
+}
+.subOn,
+.subOn:hover {
+  color: var(--brand-text);
+  font-weight: 600;
+  background: var(--brand-bg-hover);
+}
+.main {
+  flex: 999 1 560px;
+  min-width: 0;
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.loading {
+  padding: 24px 0;
+  color: var(--text-subtle);
+}
+.scope {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-left: 16px;
+}
+.scopeField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+.scopeField select {
+  height: 30px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 0 8px;
+  background: var(--layer-01);
+  color: var(--text-default);
+}
+
+@media (max-width: 800px) {
+  .header {
+    height: auto;
+    min-height: var(--header-height);
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 8px 16px;
+  }
+  .scope {
+    flex: 1 1 100%;
+    order: 3;
+    padding-left: 0;
+  }
+  .nav {
+    max-width: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}
