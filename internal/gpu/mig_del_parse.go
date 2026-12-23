@@ -17,13 +17,15 @@ type MigCI struct {
 	Name string // e.g. "MIG 1g.5gb"
 }
 
-// MigSliceRow is one row of the MIG devices table (GPU / GI / CI / MIG dev) plus profile from nvidia-smi -L.
+// MigSliceRow is one MIG slice (GPU / GI / CI / 프로파일). NVML 또는 nvidia-smi 테이블에서 만든다.
 type MigSliceRow struct {
-	GPUID   string
-	GIID    string
-	CIID    string
-	MigDev  string // MIG 열 (슬라이스 인덱스)
-	Profile string // 예: MIG 2g.10gb (-L과 GPU별 순서로 매칭)
+	GPUID     string
+	GPUName   string // NVML 조회 시에만 채워짐
+	GIID      string
+	CIID      string // NVML 조회에서 CI가 없는 GI는 빈 문자열
+	MigDev    string // MIG 열 (슬라이스 인덱스). nvidia-smi 폴백에서만 채워짐
+	Profile   string // 예: MIG 2g.10gb
+	Placement string // 슬라이스 위치 "시작:크기". NVML 조회 시에만 채워짐
 }
 
 // migProfileTokenRE matches "MIG 2g.10gb, Device 0:" / "MIG 2g.10gb Device 0:" (-L 한 줄 안).

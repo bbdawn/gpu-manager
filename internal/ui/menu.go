@@ -13,14 +13,11 @@ import (
 // resultMsg is sent when any command (mdev scan, nvidia-smi, etc.) finishes.
 type resultMsg string
 
-// migLgipMsg is sent when nvidia-smi mig -lgip output is ready (for ci/gi 생성 화면).
-type migLgipMsg string
+// migLgipMsg is sent when the MIG profile list is ready (for ci/gi 생성 화면).
+type migLgipMsg gpu.MigProfileList
 
-// migDelPreviewMsg: 삭제 화면용 nvidia-smi 전체 + -L (프로파일명 매칭).
-type migDelPreviewMsg struct {
-	Smi  string
-	SmiL string
-}
+// migDelPreviewMsg: 삭제 화면용 MIG 인스턴스 목록 (NVML, 실패 시 nvidia-smi + -L).
+type migDelPreviewMsg gpu.MigInstanceList
 
 // mdevReleasePreviewMsg is sent when MDEV scan is ready for 자원 해제 확인.
 type mdevReleasePreviewMsg struct {
@@ -49,6 +46,10 @@ type model struct {
 	migCreateProfiles    []gpu.MigProfile // lgip에서 파싱한 생성 가능 프로파일
 	migCreateProfileCursor int
 	vmSearchQuery        string // VM 검색 입력
+	migCreateSource      string // 프로파일 목록 출처: "nvml" 또는 "nvidia-smi"
+	migCreateSel         gpu.MigProfile
+	migDelSource         string // 삭제 목록 출처: "nvml" 또는 "nvidia-smi"
+	migDelSel            gpu.MigSliceRow
 }
 
 func initialModel() model {
@@ -88,11 +89,11 @@ func getChoices(menu string) []string {
 	case "mig":
 		return []string{"mdev", "deviceSpec"}
 	case "mig_mdev":
-		return []string{"ci, gi 생성", "ci, gi 삭제", "mdev 자원 사용 현황", "mdev 자원 사용 현황 (OpenStack)", "OpenStack 서버 목록 (GPU 사용 여부)", "mdev 자원 해제", "nvidia-smi mig -lgip", "nvidia-smi -L", "flavor metadata, nova.conf 설정 가이드"}
+		return []string{"ci, gi 생성", "ci, gi 삭제", "mdev 자원 사용 현황", "mdev 자원 사용 현황 (OpenStack)", "OpenStack 서버 목록 (GPU 사용 여부)", "mdev 자원 해제", "MIG 프로파일 목록", "nvidia-smi -L", "flavor metadata, nova.conf 설정 가이드"}
 	case "mig_deviceSpec":
-		return []string{"nvidia-smi mig -lgip", "nvidia-smi -L", "flavor metadata, nova.conf 설정 가이드"}
+		return []string{"MIG 프로파일 목록", "nvidia-smi -L", "flavor metadata, nova.conf 설정 가이드"}
 	case "all":
-		return []string{"VM이 사용하고 있는 GPU 검색"}
+		return []string{"VM이 사용하고 있는 GPU 검색", "GPU 목록 (NVML)"}
 	default:
 		return nil
 	}
@@ -182,10 +183,10 @@ func runCmd(fn func() string) tea.Cmd {
 	}
 }
 
-// runMigLgipCmd returns a tea.Cmd that runs nvidia-smi mig -lgip and sends migLgipMsg.
+// runMigLgipCmd returns a tea.Cmd that lists MIG profiles (NVML, 실패 시 nvidia-smi) and sends migLgipMsg.
 func runMigLgipCmd() tea.Cmd {
 	return func() tea.Msg {
-		return migLgipMsg(gpu.RunNvidiaSmiMigLgip())
+		return migLgipMsg(gpu.ListMigProfiles())
 	}
 }
 
@@ -198,13 +199,10 @@ func runMigCreateCmd(id string) tea.Cmd {
 	}
 }
 
-// runMigListCmd returns nvidia-smi + nvidia-smi -L (삭제 목록: 테이블 + 프로파일명).
+// runMigListCmd returns the MIG instance list (NVML, 실패 시 nvidia-smi + -L 파싱).
 func runMigListCmd() tea.Cmd {
 	return func() tea.Msg {
-		return migDelPreviewMsg{
-			Smi:  gpu.RunNvidiaSmi(),
-			SmiL: gpu.RunNvidiaSmiL(),
-		}
+		return migDelPreviewMsg(gpu.ListMigInstances())
 	}
 }
 
@@ -238,20 +236,23 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case migLgipMsg:
-		m.migCreateLgip = string(msg)
+		m.migCreateLgip = msg.Text
 		m.migCreateInput = ""
-		m.migCreateProfiles = gpu.CreatableProfiles(gpu.ParseLgipProfiles(m.migCreateLgip))
+		m.migCreateProfiles = gpu.CreatableProfiles(msg.Profiles)
 		m.migCreateProfileCursor = 0
+		m.migCreateSource = msg.Source
+		m.migCreateConfirmShown = false
 		m.viewState = "mig_create"
 		return m, nil
 
 	case migDelPreviewMsg:
-		m.migDelSmi = msg.Smi
-		m.migDelSmiL = msg.SmiL
+		m.migDelSmi = msg.Text
+		m.migDelSmiL = msg.TextL
+		m.migDelSource = msg.Source
 		m.migDelGiInput = ""
 		m.migDelCiInput = ""
 		m.migDelConfirmShown = false
-		m.migDelRows = gpu.BuildMigDelRows(msg.Smi, msg.SmiL)
+		m.migDelRows = msg.Rows
 		m.migDelRowCursor = 0
 		m.viewState = "mig_del_ci"
 		return m, nil
@@ -335,6 +336,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "enter", "ctrl+j", "ctrl+m":
 				if m.migDelConfirmShown {
 					giID, ciID := m.migDelGiInput, m.migDelCiInput
+					sel, source := m.migDelSel, m.migDelSource
 					m.migDelSmi = ""
 					m.migDelSmiL = ""
 					m.migDelGiInput = ""
@@ -343,12 +345,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.migDelRows = nil
 					m.migDelRowCursor = 0
 					m.viewState = "menu"
+					if source == "nvml" {
+						return m, runCmd(func() string { return gpu.DeleteMigInstanceNVML(sel) })
+					}
 					return m, runMigDciThenDgiCmd(giID, ciID)
 				}
 				if len(m.migDelRows) == 0 {
 					return m, nil
 				}
 				row := m.migDelRows[m.migDelRowCursor]
+				m.migDelSel = row
 				m.migDelGiInput = row.GIID
 				m.migDelCiInput = row.CIID
 				m.migDelConfirmShown = true
@@ -393,16 +399,21 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "enter", "ctrl+j", "ctrl+m":
 				if m.migCreateConfirmShown {
 					id := m.migCreateInput
+					sel, source := m.migCreateSel, m.migCreateSource
 					m.migCreateLgip = ""
 					m.migCreateInput = ""
 					m.migCreateProfiles = nil
 					m.migCreateProfileCursor = 0
 					m.migCreateConfirmShown = false
 					m.viewState = "menu"
+					if source == "nvml" {
+						return m, runCmd(func() string { return gpu.CreateMigInstanceNVML(sel) })
+					}
 					return m, runMigCreateCmd(id)
 				}
 				if len(m.migCreateProfiles) > 0 {
 					p := m.migCreateProfiles[m.migCreateProfileCursor]
+					m.migCreateSel = p
 					m.migCreateInput = p.ID
 					m.migCreateConfirmShown = true
 					return m, nil
@@ -495,6 +506,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.viewState = "vm_search_input"
 					m.vmSearchQuery = ""
 					return m, nil
+				case "GPU 목록 (NVML)":
+					return m, runCmd(gpu.NVMLDeviceList)
 				}
 			case "passthrough":
 				switch choice {
@@ -547,8 +560,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					return m, runCmd(gpu.ServerListWithGPU)
 				case "mdev 자원 해제":
 					return m, runMdevReleasePreviewCmd()
-				case "nvidia-smi mig -lgip":
-					return m, runCmd(gpu.RunNvidiaSmiMigLgip)
+				case "MIG 프로파일 목록":
+					return m, runCmd(func() string { return gpu.ListMigProfiles().Text })
 				case "nvidia-smi -L":
 					return m, runCmd(gpu.RunNvidiaSmiL)
 				case "flavor metadata, nova.conf 설정 가이드":
@@ -556,8 +569,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			case "mig_deviceSpec":
 				switch choice {
-				case "nvidia-smi mig -lgip":
-					return m, runCmd(gpu.RunNvidiaSmiMigLgip)
+				case "MIG 프로파일 목록":
+					return m, runCmd(func() string { return gpu.ListMigProfiles().Text })
 				case "nvidia-smi -L":
 					return m, runCmd(gpu.RunNvidiaSmiL)
 				case "flavor metadata, nova.conf 설정 가이드":
@@ -568,6 +581,14 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 
 	return m, nil
+}
+
+// ciLabel shows "-" for a GPU instance that has no compute instance.
+func ciLabel(ciID string) string {
+	if ciID == "" {
+		return "-"
+	}
+	return ciID
 }
 
 func (m model) View() string {
@@ -585,11 +606,21 @@ func (m model) View() string {
 		return wrapMenuBox(s)
 	}
 	if m.viewState == "mig_create" {
-		s := themeSection.Render("  nvidia-smi mig -lgip") + "\n\n" + m.migCreateLgip + "\n\n"
-		if m.migCreateConfirmShown {
+		s := themeSection.Render("  MIG 프로파일") + "\n\n" + m.migCreateLgip + "\n\n"
+		if m.migCreateConfirmShown && m.migCreateSource == "nvml" {
+			p := m.migCreateSel
+			gpuLabel := "GPU " + strconv.Itoa(p.GPU)
+			s += "  선택: " + gpuLabel + "  " + p.Name + "  (ID " + p.ID + ")\n\n"
+			s += themePrompt.Render("  NVML로 다음 작업을 실행합니다:") + "\n"
+			s += "    1. " + gpuLabel + "에 GPU instance 생성 (프로파일 ID " + p.ID + ")\n"
+			s += "    2. 생성된 GI에 기본 compute instance 생성 (GI 전체 사용)\n\n"
+			s += themeDim.Render("  ("+gpuLabel+"에만 생성합니다. nvidia-smi mig -i "+strconv.Itoa(p.GPU)+" -cgi "+p.ID+" -C 와 같은 결과)") + "\n\n"
+			s += themeDim.Render("  Enter: 실행  q: 취소")
+		} else if m.migCreateConfirmShown {
 			s += "  선택한 프로파일 ID: " + m.migCreateInput + "\n\n"
 			s += themePrompt.Render("  다음 명령을 실행합니다:") + "\n"
 			s += "    nvidia-smi mig -cgi " + m.migCreateInput + " -C\n\n"
+			s += themeDim.Render("  (GPU를 지정하지 않는 명령입니다: MIG가 켜진 모든 GPU에 생성을 시도합니다)") + "\n\n"
 			s += themeDim.Render("  Enter: 실행  q: 취소")
 		} else if len(m.migCreateProfiles) == 0 {
 			s += themeDim.Render("  생성 가능한 프로파일이 없습니다 (Instances Free/Total에서 여유가 있는 항목 없음).") + "\n"
@@ -597,10 +628,14 @@ func (m model) View() string {
 		} else {
 			s += themePrompt.Render("  생성 가능한 프로파일 (↑/↓ 선택, Enter)") + "\n\n"
 			for idx, p := range m.migCreateProfiles {
+				line := p.Name + "  (ID " + p.ID + ", 여유 " + strconv.Itoa(p.Free) + "/" + strconv.Itoa(p.Total) + ")"
+				if p.GPU >= 0 {
+					line = "GPU " + strconv.Itoa(p.GPU) + "  " + line
+				}
 				if m.migCreateProfileCursor == idx {
-					s += themeSelected.Render("  > "+p.Name+"  (ID "+p.ID+", 여유 "+strconv.Itoa(p.Free)+"/"+strconv.Itoa(p.Total)+")") + "\n"
+					s += themeSelected.Render("  > "+line) + "\n"
 				} else {
-					s += "    " + p.Name + "  (ID " + p.ID + ", 여유 " + strconv.Itoa(p.Free) + "/" + strconv.Itoa(p.Total) + ")\n"
+					s += "    " + line + "\n"
 				}
 			}
 			s += "\n" + themeDim.Render("  q: 취소")
@@ -608,12 +643,29 @@ func (m model) View() string {
 		return wrapMenuBox(s)
 	}
 	if m.viewState == "mig_del_ci" {
-		s := themeSection.Render("  nvidia-smi (삭제할 CI/GI 확인)") + "\n\n" + m.migDelSmi
+		header := "  nvidia-smi (삭제할 CI/GI 확인)"
+		if m.migDelSource == "nvml" {
+			header = "  삭제할 CI/GI 확인"
+		}
+		s := themeSection.Render(header) + "\n\n" + m.migDelSmi
 		if strings.TrimSpace(m.migDelSmiL) != "" {
 			s += "\n\n" + themeSection.Render("  nvidia-smi -L (프로파일)") + "\n" + m.migDelSmiL
 		}
 		s += "\n\n"
-		if m.migDelConfirmShown {
+		if m.migDelConfirmShown && m.migDelSource == "nvml" {
+			row := m.migDelSel
+			gpuLabel := "GPU " + row.GPUID
+			s += "  선택: " + gpuLabel + "  GI " + row.GIID + "  CI " + ciLabel(row.CIID) + "  " + row.Profile + "\n\n"
+			s += themePrompt.Render("  NVML로 다음 작업을 실행합니다:") + "\n"
+			if row.CIID != "" {
+				s += "    1. " + gpuLabel + " GI " + row.GIID + "의 CI " + row.CIID + " 삭제\n"
+				s += "    2. GI " + row.GIID + "에 남은 CI가 없으면 GI " + row.GIID + " 삭제\n\n"
+			} else {
+				s += "    1. " + gpuLabel + "의 GI " + row.GIID + " 삭제 (CI 없음)\n\n"
+			}
+			s += themeDim.Render("  ("+gpuLabel+"에서만 삭제합니다. VM이 사용 중이면 삭제가 거부됩니다)") + "\n\n"
+			s += themeDim.Render("  Enter: 실행  q: 취소")
+		} else if m.migDelConfirmShown {
 			s += "  선택 GI: " + m.migDelGiInput + "  CI: " + m.migDelCiInput + "\n"
 			for _, row := range m.migDelRows {
 				if row.GIID == m.migDelGiInput && row.CIID == m.migDelCiInput && strings.TrimSpace(row.Profile) != "" {
@@ -636,7 +688,10 @@ func (m model) View() string {
 				if strings.TrimSpace(prof) == "" {
 					prof = "(프로파일명 없음)"
 				}
-				line := "GI " + row.GIID + "  CI " + row.CIID + "  " + prof
+				line := "GI " + row.GIID + "  CI " + ciLabel(row.CIID) + "  " + prof
+				if m.migDelSource == "nvml" {
+					line = "GPU " + row.GPUID + "  " + line
+				}
 				if m.migDelRowCursor == idx {
 					s += themeSelected.Render("  > "+line) + "\n"
 				} else {

@@ -36,9 +36,13 @@ sysfs의 mdev ↔ VM 매핑을 스캔해 더 이상 어떤 VM에도 연결되지
 
 ### MIG 프로파일 생성
 
-1. 생성 가능한 프로파일 목록에서 선택
-2. 실행할 명령어(`nvidia-smi mig -cgi ... -C`)를 보여주고 Enter로 확인
-3. 생성 결과(`nvidia-smi -L`)를 바로 확인
+1. 생성 가능한 프로파일 목록(GPU별)에서 선택
+2. 실행할 작업(선택한 GPU에 GI 생성 → 기본 CI 생성)을 보여주고 Enter로 확인
+3. 생성된 GI/CI ID와 현재 MIG 인스턴스 현황을 바로 확인
+
+조회·생성·삭제는 NVML(`libnvidia-ml.so.1`)을 직접 호출합니다. NVML을 쓸 수 없는 환경에서는
+기존 `nvidia-smi` 실행 방식(`nvidia-smi mig -cgi ... -C`, `-dci` / `-dgi`)으로 자동 대체됩니다.
+아래 스크린샷은 `nvidia-smi` 방식 화면입니다.
 
 | 1. 프로파일 선택 | 2. 생성 확인 | 3. 생성 결과 |
 |---|---|---|
@@ -46,8 +50,8 @@ sysfs의 mdev ↔ VM 매핑을 스캔해 더 이상 어떤 VM에도 연결되지
 
 ### MIG 프로파일 삭제
 
-1. 현재 MIG 디바이스 현황(`nvidia-smi`)과 프로파일 목록(`nvidia-smi -L`)을 함께 보여준 뒤 삭제할 슬라이스를 GI·CI·프로파일 단위로 선택
-2. 실행할 삭제 명령어(`nvidia-smi mig -dci` / `-dgi`)를 보여주고 Enter로 최종 확인 후 실행
+1. 현재 MIG 인스턴스 현황을 보여준 뒤 삭제할 슬라이스를 GPU·GI·CI·프로파일 단위로 선택
+2. 실행할 작업(CI 삭제 → 남은 CI가 없으면 GI 삭제)을 보여주고 Enter로 최종 확인 후 실행
 
 | 1. 슬라이스 선택 | 2. 삭제 명령어 확인 |
 |---|---|
@@ -72,11 +76,11 @@ gpu-manager
 │   │   ├── mdev 자원 사용 현황 (OpenStack)
 │   │   ├── OpenStack 서버 목록 (GPU 사용 여부)
 │   │   ├── mdev 자원 해제
-│   │   ├── nvidia-smi mig -lgip
+│   │   ├── MIG 프로파일 목록
 │   │   ├── nvidia-smi -L
 │   │   └── flavor metadata, nova.conf 설정 가이드
 │   └── deviceSpec
-│       ├── nvidia-smi mig -lgip
+│       ├── MIG 프로파일 목록
 │       ├── nvidia-smi -L
 │       └── flavor metadata, nova.conf 설정 가이드
 └── ALL
@@ -92,7 +96,7 @@ gpu-manager
 - **ghost mdev cleanup 명령 생성** — `mdevctl stop` 명령 생성, Enter로 확인 후 실행
 - **OpenStack VM ↔ libvirt VM 매핑** — mdev와 OpenStack 인스턴스 연결
 - **VM별 GPU 사용 여부 확인** — 어떤 VM이 어떤 GPU를 쓰는지 한눈에
-- **MIG 프로파일 목록 조회 → GI/CI 생성/삭제** — 인터랙티브 UI, 실행 전 명령어 확인
+- **MIG 프로파일 목록 조회 → GI/CI 생성/삭제** — NVML 사용, 인터랙티브 UI, 실행 전 작업 내용 확인
 - **nvidia-smi 기본/상세 조회**
 
 ## 요구사항
@@ -101,7 +105,8 @@ gpu-manager
 
 | 명령어 | 용도 |
 |---|---|
-| `nvidia-smi` | GPU/MIG 상태 조회, 프로파일 생성·삭제 |
+| NVIDIA 드라이버 (`libnvidia-ml.so.1`) | NVML로 MIG 프로파일 조회, GI/CI 생성·삭제 |
+| `nvidia-smi` | GPU 상태 조회, NVML을 쓸 수 없을 때 MIG 조회·생성·삭제 대체 수단 |
 | `mdevctl` | ghost mdev 정리 |
 | `virsh` (libvirt) | mdev ↔ VM 매핑 확인 |
 | `openstack` CLI | OpenStack 연동 기능(서버 목록, VM 검색 등) 사용 시 |
@@ -114,7 +119,7 @@ gpu-manager
 - OS: Ubuntu 22.04
 - GPU: NVIDIA (MIG / Passthrough)
 - 인프라: OpenStack (Nova, libvirt)
-- 언어: Go (단일 바이너리 빌드, 의존성 없이 배포 가능)
+- 언어: Go (단일 바이너리 배포, 실행 시 NVIDIA 드라이버의 `libnvidia-ml.so.1` 사용)
 
 ## 테스트 완료 환경
 
@@ -124,18 +129,22 @@ gpu-manager
 
 ## 빌드
 
-빌드 환경에는 Go 1.26.1 이상이 설치되어 있어야 합니다 (`go.mod` 기준).
-
-대상 GPU 서버는 Linux(x86_64 또는 arm64)입니다. macOS 등 다른 OS에서 빌드할 경우
-크로스 컴파일이 필요합니다.
+빌드 환경에는 Go 1.26.1 이상과 C 컴파일러(gcc)가 필요합니다 (`go.mod` 기준).
+NVML 바인딩(go-nvml)이 cgo를 사용하므로 `GOOS=linux go build` 방식의 크로스 컴파일은 되지 않습니다.
+빌드 시 NVIDIA 드라이버는 필요 없고(실행 시 `libnvidia-ml.so.1`을 로드), go-nvml에서 나오는
+`deprecated` 경고는 무시해도 됩니다.
 
 ```bash
-# x86_64 Linux 서버
-GOOS=linux GOARCH=amd64 go build -o gpu-manager
+# GPU 서버(Linux)에서 직접 빌드
+go build -o gpu-manager
 
-# ARM Linux 서버
-GOOS=linux GOARCH=arm64 go build -o gpu-manager
+# macOS 등 다른 OS에서 Docker로 빌드 (x86_64 서버용, ARM 서버는 linux/arm64)
+docker run --rm --platform linux/amd64 -v "$PWD":/src -w /src golang:1.26 \
+  go build -buildvcs=false -o gpu-manager
 ```
+
+Docker로 빌드한 바이너리는 glibc 2.34 이상(Ubuntu 22.04, RHEL 9 이상)에서 실행됩니다.
+그보다 오래된 OS의 서버는 해당 서버에서 직접 빌드하세요.
 
 서버 아키텍처는 `uname -m`으로 확인할 수 있습니다 (`x86_64` → amd64, `aarch64` → arm64).
 빌드 후 `file gpu-manager`로 `ELF 64-bit ... executable`이 출력되는지 확인하세요.
@@ -162,13 +171,13 @@ ssh root@<host> 'chmod +x /path/to/gpu-manager/gpu-manager'
 
 1. `MIG > mdev > ci, gi 생성` 선택
 2. 생성 가능한 프로파일(여유 슬롯이 있는 항목)을 `↑`/`↓`로 선택 후 `Enter`
-3. 실행될 명령어를 확인하고 `Enter`로 최종 실행
+3. 실행될 작업을 확인하고 `Enter`로 최종 실행
 
 **MIG 프로파일 삭제 예시**
 
 1. `MIG > mdev > ci, gi 삭제` 선택
 2. GI/CI/프로파일 목록에서 삭제할 슬라이스를 `↑`/`↓`로 선택 후 `Enter`
-3. 실행될 삭제 명령어(`-dci`, `-dgi`)를 확인하고 `Enter`로 최종 실행
+3. 실행될 삭제 작업을 확인하고 `Enter`로 최종 실행
 
 **OpenStack 연동 기능**
 
