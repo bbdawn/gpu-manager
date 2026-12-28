@@ -19,6 +19,7 @@ import {
   TabPanel,
   Plan,
   useAction,
+  RowMenu,
 } from "@/components";
 import { useState } from "react";
 import { requestJob } from "@/mocks/ops";
@@ -91,6 +92,7 @@ export default function VgpuPage() {
     ask({
       title: "미연결 vGPU 삭제",
       submitLabel: "삭제",
+      confirmText: "1d7e…44aa",
       body: <Plan items={["gpu-node-03 / GPU 1의 mdev 1d7e…44aa 삭제", "libvirt에서 사용 중인 VM이 없는지 다시 확인", "사용 중이면 거부"]} />,
       onConfirm: () => {
         setOrphan(false);
@@ -376,9 +378,7 @@ export default function VgpuPage() {
                           <Status kind="bad">미연결</Status>
                         </>,
                         <>
-                          <Button danger onClick={removeOrphan}>
-                            삭제
-                          </Button>
+                          <RowMenu label="1d7e…44aa" items={[{ label: "삭제", danger: true, onClick: removeOrphan }]} />
                         </>,
                       ],
                     ]

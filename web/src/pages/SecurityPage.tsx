@@ -46,7 +46,7 @@ export default function SecurityPage() {
       done: "명령 패턴을 추가했습니다.",
     });
   return (
-    <Page title="사용자 · 권한">
+    <Page title="사용자 · 권한" collected={false}>
       {dialog}
       <Split
         side={

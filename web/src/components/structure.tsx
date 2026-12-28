@@ -1,12 +1,18 @@
 import { Children, isValidElement, useEffect, useId, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { Link } from "react-router";
+import { isMock } from "@/api/client";
 import { FilterScope } from "./data";
 import { Icon } from "./primitives";
 import s from "./ui.module.css";
 
 type PageProps = {
   title: string;
-  crumb?: { to: string; label: string };
+  crumb?: {
+    to: string;
+    label: string;
+  };
+  /** 화면의 값이 언제 수집된 것인지. 생략하면 "2분 전", false 면 표시하지 않는다(설정·이력 화면). */
+  collected?: string | false;
   /** 데이터센터부터 이 화면의 대상까지의 경로. */
   trail?: { label: string; to?: string }[];
   actions?: ReactNode;
@@ -14,7 +20,7 @@ type PageProps = {
 };
 
 /** 화면 한 장의 틀: 제목 줄과 본문. */
-export function Page({ title, crumb, trail, actions, children }: PageProps) {
+export function Page({ title, crumb, trail, actions, collected = isMock ? "2분 전" : false, children }: PageProps) {
   useEffect(() => {
     document.title = `${title} · GPU Manager`;
   }, [title]);
@@ -42,7 +48,15 @@ export function Page({ title, crumb, trail, actions, children }: PageProps) {
           )}
           <h1>{title}</h1>
         </div>
-        <div className={s.actions}>{actions}</div>
+        <div className={s.actions}>
+          {collected && (
+            <span className={s.fresh} title="수집 주기 30초. 5분 넘게 갱신되지 않으면 주의로 표시합니다.">
+              <span className={s.freshDot} />
+              {`마지막 수집 ${collected}`}
+            </span>
+          )}
+          {actions}
+        </div>
       </div>
       <FilterScope>{children}</FilterScope>
     </>

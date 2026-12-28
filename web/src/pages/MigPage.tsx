@@ -58,6 +58,7 @@ export default function MigPage() {
     ask({
       title: "MIG Instance 삭제",
       submitLabel: "삭제",
+      confirmText: `GI ${gi}`,
       body: <Plan items={[`${label}의 compute instance 삭제 (GI ${gi} · CI 0)`, `GPU instance 삭제 (GI ${gi}, ${name})`]} />,
       onConfirm: () => {
         const rejected = deleteInstance(host, gpuIndex, gi);

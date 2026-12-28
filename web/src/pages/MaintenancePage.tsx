@@ -68,6 +68,8 @@ export default function MaintenancePage() {
     ask({
       title: approve ? "작업 승인" : "작업 반려",
       submitLabel: approve ? "승인" : "반려",
+      // GPU Reset 과 재부팅은 실행 중인 작업을 끊으므로 대상 이름을 입력해야 승인된다.
+      confirmText: approve && /Reset|재부팅/.test(job.name) ? job.target : undefined,
       body: approve ? (
         <Plan items={[`${job.target}에서 ${job.name} 실행`, `사전 검사를 다시 수행한 뒤 실행: ${kind.command}`, `사후 검증: ${kind.verify}`]} />
       ) : (
@@ -78,7 +80,7 @@ export default function MaintenancePage() {
     });
 
   return (
-    <Page title="유지보수 작업">
+    <Page title="유지보수 작업" collected={false}>
       {dialog}
       <Panel
         title={title}

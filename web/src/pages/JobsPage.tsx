@@ -8,6 +8,7 @@ export default function JobsPage() {
   const recent = jobs.filter((j) => j.touched);
   return (
     <Page
+      collected={false}
       title="작업 이력"
       actions={
         <>

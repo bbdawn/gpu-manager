@@ -2,6 +2,7 @@
 // 할 수 없는 작업은 숨기지 않고 흐리게 두고 이유를 옆에 적는다.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "./primitives";
+import { useRole, VIEW_ONLY } from "./session";
 import s from "./ui.module.css";
 
 export type RowAction = { label: string; onClick: () => void; danger?: boolean; disabled?: string | false };
@@ -13,6 +14,7 @@ export function RowMenu({ label, items }: { label: string; items: RowAction[] })
   const btn = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
+  const viewer = useRole() === "viewer";
 
   useEffect(() => {
     if (!open) return;
@@ -74,14 +76,14 @@ export function RowMenu({ label, items }: { label: string; items: RowAction[] })
               type="button"
               role="menuitem"
               className={`${s.rowMenuItem} ${it.danger ? s.rowMenuDanger : ""}`}
-              disabled={!!it.disabled}
+              disabled={viewer || !!it.disabled}
               onClick={() => {
                 setOpen(false);
                 it.onClick();
               }}
             >
               <span>{it.label}</span>
-              {it.disabled && <span className={s.rowMenuWhy}>{it.disabled}</span>}
+              {(viewer || it.disabled) && <span className={s.rowMenuWhy}>{viewer ? VIEW_ONLY : it.disabled}</span>}
             </button>
           ))}
         </div>

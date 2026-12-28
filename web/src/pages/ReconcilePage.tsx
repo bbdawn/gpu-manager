@@ -22,6 +22,7 @@ import {
   toast,
   useAction,
   type StatusKind,
+  RowMenu,
 } from "@/components";
 import { now, requestJob } from "@/mocks/ops";
 
@@ -126,7 +127,24 @@ export default function ReconcilePage() {
   const [checked, setChecked] = useState("2026-12-23 14:00:02");
   const [dialog, ask] = useAction();
   const item = items[index];
-  const setState = (state: State) => setItems((list) => list.map((it, i) => (i === index ? { ...it, state } : it)));
+  const mark = (targets: number[], state: State) => setItems((list) => list.map((it, i) => (targets.includes(i) ? { ...it, state } : it)));
+  const setState = (state: State) => mark([index], state);
+  // 복구는 대상을 인자로 받는다. 표의 작업 메뉴와 여러 건 선택이 같은 확인 창을 쓴다.
+  const run = (targets: number[], after?: () => void) => {
+    const list = targets.map((t) => items[t]);
+    ask({
+      title: list.length > 1 ? `복구 실행 (${list.length}건)` : "복구 실행",
+      submitLabel: "승인하고 실행",
+      body: <Plan items={[...list.map((it) => `${it.host}의 ${it.type} (${it.res}): ${it.action}`), "실행 후 정합성을 다시 검사"]} />,
+      onConfirm: () => {
+        list.forEach((it) => requestJob(it.job, it.host, { risk: "보통", detail: `${it.type} ${it.res}` }));
+        mark(targets, "복구 완료");
+        after?.();
+      },
+      done:
+        list.length > 1 ? `${list.length}건의 복구를 실행했습니다. 작업 이력에 기록했습니다.` : `${list[0].job}을(를) 실행했습니다. 작업 이력에 기록했습니다.`,
+    });
+  };
   const count = (type: Item["type"]) => String(items.filter((i) => i.type === type && open(i)).length);
 
   return (
@@ -176,21 +194,7 @@ export default function ReconcilePage() {
             <Code>{item.action}</Code>
             {open(item) ? (
               <Actions>
-                <Button
-                  variant="primary"
-                  onClick={() =>
-                    ask({
-                      title: "복구 실행",
-                      submitLabel: "승인하고 실행",
-                      body: <Plan items={[`${item.host}의 ${item.type} (${item.res})`, item.action, "실행 후 정합성을 다시 검사"]} />,
-                      onConfirm: () => {
-                        requestJob(item.job, item.host, { risk: "보통", detail: `${item.type} ${item.res}` });
-                        setState("복구 완료");
-                      },
-                      done: `${item.job}을(를) 실행했습니다. 작업 이력에 기록했습니다.`,
-                    })
-                  }
-                >
+                <Button variant="primary" onClick={() => run([index])}>
                   승인 후 실행
                 </Button>
                 <Button onClick={() => setState("반려")}>반려</Button>
@@ -216,15 +220,29 @@ export default function ReconcilePage() {
               { name: "리소스", weight: 16 },
               { name: "Host 실제 상태", weight: 18 },
               { name: "OpenStack 상태", weight: 18 },
-              { name: "처리", weight: 21 },
+              { name: "처리", weight: 14 },
+              { name: "작업", weight: 7 },
             ]}
-            rows={items.map((i) => [
+            bulk={{
+              label: "선택 항목 복구 실행",
+              disabled: (n) => (open(items[n]) ? false : "처리가 끝난 항목"),
+              onRun: (picked, clear) => run(picked, clear),
+            }}
+            rows={items.map((i, n) => [
               <Tag kind={i.type === "유령 리소스" || i.type === "VM-GPU 불일치" ? "red" : "gray"}>{i.type}</Tag>,
               i.host,
               i.res.includes("…") ? <Mono>{i.res}</Mono> : i.res,
               i.hostState,
               i.osState,
               <Status kind={stateKind[i.state]}>{i.state}</Status>,
+              <RowMenu
+                label={`${i.host} ${i.res}`}
+                items={[
+                  { label: "복구 실행", onClick: () => run([n]), disabled: open(i) ? false : "처리 끝남" },
+                  { label: "반려", onClick: () => mark([n], "반려"), disabled: open(i) ? false : "처리 끝남" },
+                  { label: "무시 처리", onClick: () => mark([n], "무시"), disabled: open(i) ? false : "처리 끝남" },
+                ]}
+              />,
             ])}
           />
         </Panel>

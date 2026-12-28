@@ -14,7 +14,7 @@ const exportRows = [
 
 export default function AuditPage() {
   return (
-    <Page title="감사 로그">
+    <Page title="감사 로그" collected={false}>
       <Panel title="작업 감사 로그">
         <Toolbar
           placeholder="사용자, 작업, Host를 입력해 주세요."

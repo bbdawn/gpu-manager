@@ -6,6 +6,7 @@ import { isMock } from "@/api/client";
 import { isLivePath } from "./live";
 import { isActive, nav, type NavGroup } from "./nav";
 import { ScopeProvider } from "./scope";
+import { AlertBell, GlobalSearch, RoleSwitch } from "./HeaderTools";
 import { ScopePicker } from "./ScopePicker";
 import s from "./shell.module.css";
 
@@ -66,10 +67,9 @@ function Shell() {
           <span className={s.badge}>{isMock || !isLivePath(pathname) ? "예시 데이터" : "실제 데이터"}</span>
         </Link>
         <ScopePicker />
-        <div className={s.user}>
-          <Icon name="account_circle" />
-          운영자
-        </div>
+        <GlobalSearch />
+        <AlertBell />
+        <RoleSwitch />
       </header>
       <div className={s.body}>
         <nav className={s.nav} aria-label="주 메뉴">

@@ -77,7 +77,7 @@ export default function ProfilesPage() {
     });
   };
   return (
-    <Page title="접속 프로필">
+    <Page title="접속 프로필" collected={false}>
       {dialog}
       <Panel
         title="접속 프로필"

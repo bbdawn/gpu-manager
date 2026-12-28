@@ -1,3 +1,4 @@
+import { useRole, VIEW_ONLY } from "./session";
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button, Icon } from "./primitives";
@@ -21,6 +22,7 @@ export function Dialog({ open, title, submitLabel = "저장", error, onClose, on
     const el = ref.current;
     if (open && el && !el.open) el.showModal();
   }, [open]);
+  const viewer = useRole() === "viewer";
   const root = document.getElementById("dialog-root");
   if (!open || !root) return null;
   return createPortal(
@@ -30,6 +32,7 @@ export function Dialog({ open, title, submitLabel = "저장", error, onClose, on
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (viewer) return;
             onSubmit(new FormData(e.currentTarget));
           }}
         >
@@ -41,6 +44,7 @@ export function Dialog({ open, title, submitLabel = "저장", error, onClose, on
           </div>
           <div className={s.dialogBody}>
             {children}
+            {viewer && <p className={s.note}>{`${VIEW_ONLY}이라 내용을 볼 수만 있고 저장할 수 없습니다.`}</p>}
             {error && (
               <p className={`${s.note} ${s["note-red"]}`} role="alert">
                 {error}
@@ -49,9 +53,11 @@ export function Dialog({ open, title, submitLabel = "저장", error, onClose, on
           </div>
           <div className={s.dialogFoot}>
             <Button onClick={onClose}>취소</Button>
-            <Button variant="primary" submit>
-              {submitLabel}
-            </Button>
+            {!viewer && (
+              <Button variant="primary" submit>
+                {submitLabel}
+              </Button>
+            )}
           </div>
         </form>
       </dialog>

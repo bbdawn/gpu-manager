@@ -1,3 +1,4 @@
+import { getRole, VIEW_ONLY } from "./session";
 import { Select } from "./select";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Dialog, FormRow } from "./dialog";
@@ -57,6 +58,8 @@ export type Ask = {
   submitLabel?: string;
   /** 거부할 때는 사유를 돌려준다. 그러면 창을 닫지 않고 사유를 보여준다. */
   onConfirm: (values: Record<string, string>) => string | null | void;
+  /** 되돌릴 수 없는 작업에 준다. 이 글자를 그대로 입력해야 실행된다. */
+  confirmText?: string;
   /** 끝난 뒤 알림 줄에 보여줄 말. */
   done?: string;
 };
@@ -80,6 +83,7 @@ export function useAction(): [ReactNode, (a: Ask) => void] {
       onClose={() => setOpen(false)}
       onSubmit={(data) => {
         const values = Object.fromEntries([...data.entries()].map(([k, v]) => [k, String(v).trim()]));
+        if (a.confirmText && values.__confirm !== a.confirmText) return setError(`확인을 위해 "${a.confirmText}"을(를) 정확히 입력해 주세요.`);
         const rejected = a.onConfirm(values);
         if (rejected) return setError(rejected);
         setOpen(false);
@@ -87,6 +91,11 @@ export function useAction(): [ReactNode, (a: Ask) => void] {
       }}
     >
       {a.body}
+      {a.confirmText && (
+        <FormRow label={`되돌릴 수 없는 작업입니다. 확인을 위해 "${a.confirmText}"을(를) 입력해 주세요.`}>
+          <input name="__confirm" autoComplete="off" placeholder={a.confirmText} autoFocus />
+        </FormRow>
+      )}
       {a.fields?.map((f, i) => (
         <FormRow key={f.name} label={f.label} hint={f.hint}>
           {f.type === "select" ? (
@@ -101,6 +110,8 @@ export function useAction(): [ReactNode, (a: Ask) => void] {
   return [
     node,
     (next) => {
+      // 조회 전용 역할은 확인 창을 띄우지 않고 이유만 알린다.
+      if (getRole() === "viewer") return toast(`${VIEW_ONLY}이라 "${next.title}"을(를) 실행할 수 없습니다.`);
       current.current = next;
       setError(null);
       setOpen(true);

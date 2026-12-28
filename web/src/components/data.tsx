@@ -13,7 +13,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useSearchParams } from "react-router";
 import { Icon, Status, type StatusKind } from "./primitives";
+import { useRole, VIEW_ONLY } from "./session";
 import type { IconName } from "./icons";
 import s from "./ui.module.css";
 
@@ -62,6 +64,19 @@ type DataTableProps = {
   onSelect?: (index: number) => void;
   /** 한 페이지의 행 수. 기본 10. */
   pageSize?: number;
+  /** 여러 행을 골라 한 번에 처리하는 작업. 주면 맨 앞에 체크박스 열이 생긴다. */
+  bulk?: BulkAction;
+  /** 불러오는 중이거나 수집에 실패했을 때. 행 대신 그 상태를 보여준다. */
+  state?: "loading" | "error";
+  onRetry?: () => void;
+};
+
+export type BulkAction = {
+  label: string;
+  danger?: boolean;
+  /** 고를 수 없는 행은 이유를 돌려준다. */
+  disabled?: (index: number) => string | false;
+  onRun: (indexes: number[], clear: () => void) => void;
 };
 
 const pageSizes = [10, 20, 50];
@@ -72,7 +87,16 @@ const STACK_BELOW = 520;
  * 자리가 minWidth 보다 좁아지면 여백과 글자를 줄이고 셀 안에서 줄을 바꿔 표 형태를 유지한다.
  * 휴대폰 폭(STACK_BELOW 미만)에서만 행마다 "항목: 값" 목록으로 바뀐다.
  */
-export function DataTable({ columns, rows: allRows, minWidth = 720, selected, onSelect, pageSize = 10 }: DataTableProps) {
+export function DataTable({ columns, rows: givenRows, minWidth = 720, selected, onSelect, pageSize = 10, bulk, state: given, onRetry }: DataTableProps) {
+  // 목업에서는 주소에 ?state=empty|loading|error 를 붙여 각 상태의 모습을 볼 수 있다.
+  const [urlParams] = useSearchParams();
+  const demo = urlParams.get("state");
+  const state = given ?? (demo === "loading" || demo === "error" ? demo : undefined);
+  const allRows = state || demo === "empty" ? [] : givenRows;
+  const [picked, setPicked] = useState<number[]>([]);
+  const viewer = useRole() === "viewer";
+  // 행이 늘거나 줄면 위치가 달라지므로 선택을 비운다.
+  useEffect(() => setPicked([]), [allRows.length]);
   const total = columns.reduce((n, c) => n + c.weight, 0);
   const { test } = useContext(FilterContext);
   // 필터를 거친 뒤에도 선택과 onSelect 가 원래 위치를 쓰도록 위치를 함께 들고 다닌다.
@@ -100,12 +124,43 @@ export function DataTable({ columns, rows: allRows, minWidth = 720, selected, on
   }, [minWidth]);
   const cls = (i: number) => (columns[i].align && !stacked ? s.right : undefined);
   const body = (cell: ReactNode) => (stacked ? <span className={s.cellBody}>{cell}</span> : cell);
+  const pickable = rows.filter(({ index }) => !bulk?.disabled?.(index)).map(({ index }) => index);
+  const allPicked = pickable.length > 0 && pickable.every((i) => picked.includes(i));
+  const toggle = (i: number) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
   return (
     <div className={s.tableFrame}>
+      {bulk && picked.length > 0 && (
+        <div className={s.bulkBar} role="region" aria-label="선택한 항목">
+          <strong>{`${picked.length}건 선택`}</strong>
+          <button
+            type="button"
+            className={`${s.bulkRun} ${bulk.danger ? s.bulkDanger : ""}`}
+            disabled={viewer}
+            title={viewer ? VIEW_ONLY : undefined}
+            onClick={() => bulk.onRun(picked, () => setPicked([]))}
+          >
+            {bulk.label}
+          </button>
+          <button type="button" className={s.linkBtn} onClick={() => setPicked([])}>
+            선택 해제
+          </button>
+        </div>
+      )}
       <div className={s.tableWrap} ref={wrap}>
         <table className={`${s.table} ${stacked ? s.tableStacked : fit === "tight" ? s.tableTight : ""}`}>
           <thead>
             <tr>
+              {bulk && (
+                <th scope="col" className={s.checkCell}>
+                  <input
+                    type="checkbox"
+                    aria-label="이 페이지에서 고를 수 있는 행 모두 선택"
+                    checked={allPicked}
+                    disabled={pickable.length === 0}
+                    onChange={() => setPicked(allPicked ? [] : pickable)}
+                  />
+                </th>
+              )}
               {columns.map((c) => (
                 <th key={c.name} scope="col" className={c.align ? s.right : undefined} style={{ width: `${(c.weight * 100) / total}%` }}>
                   {c.name}
@@ -116,8 +171,25 @@ export function DataTable({ columns, rows: allRows, minWidth = 720, selected, on
           <tbody>
             {shown.length === 0 && (
               <tr>
-                <td colSpan={columns.length} className={s.empty}>
-                  {allRows.length ? "조건에 맞는 항목이 없습니다." : "표시할 항목이 없습니다."}
+                <td colSpan={columns.length + (bulk ? 1 : 0)} className={s.empty}>
+                  {state === "loading" ? (
+                    "불러오는 중입니다."
+                  ) : state === "error" ? (
+                    <span className={s.emptyError} role="alert">
+                      <strong>값을 수집하지 못했습니다.</strong>
+                      <span>노드 접속 상태를 확인한 뒤 다시 시도해 주세요. 이전에 수집한 값은 보여주지 않습니다.</span>
+                      <button type="button" className={s.linkBtn} onClick={onRetry ?? (() => location.reload())}>
+                        다시 시도
+                      </button>
+                    </span>
+                  ) : allRows.length ? (
+                    "조건에 맞는 항목이 없습니다."
+                  ) : (
+                    <span className={s.emptyError}>
+                      <strong>표시할 항목이 없습니다.</strong>
+                      <span>아직 등록되거나 수집된 항목이 없습니다.</span>
+                    </span>
+                  )}
                 </td>
               </tr>
             )}
@@ -130,6 +202,18 @@ export function DataTable({ columns, rows: allRows, minWidth = 720, selected, on
                 onClick={onSelect ? () => onSelect(index) : undefined}
                 onKeyDown={onSelect ? (e) => e.key === "Enter" && onSelect(index) : undefined}
               >
+                {bulk && (
+                  <td className={s.checkCell} onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      aria-label="행 선택"
+                      checked={picked.includes(index)}
+                      disabled={!!bulk.disabled?.(index)}
+                      title={bulk.disabled?.(index) || undefined}
+                      onChange={() => toggle(index)}
+                    />
+                  </td>
+                )}
                 {row.map((cell, i) =>
                   i === 0 ? (
                     <th key={i} scope="row" className={cls(i)} data-label={columns[i].name}>
@@ -286,8 +370,22 @@ type ToolbarProps = {
 
 /** 검색 칸과 필터 칩. 같은 범위(FilterScope)의 표를 좁힌다. 실제 API 에서는 이 값이 조회 조건이 된다. */
 export function Toolbar({ placeholder, chips, right, match }: ToolbarProps) {
-  const [active, setActive] = useState(0);
-  const [query, setQuery] = useState("");
+  // 필터와 검색어를 주소에 담아 둔다. 다른 화면에 다녀오거나 주소를 공유해도 같은 조건이 유지된다.
+  const [params, setParams] = useSearchParams();
+  const active = Math.max(0, chips.indexOf(params.get("f") ?? ""));
+  const query = params.get("q") ?? "";
+  const write = (key: "f" | "q", value: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true },
+    );
+  const setActive = (i: number) => write("f", i === 0 ? "" : chips[i]);
+  const setQuery = (q: string) => write("q", q);
   const { set } = useContext(FilterContext);
   const id = useId();
   const chip = chips[active];

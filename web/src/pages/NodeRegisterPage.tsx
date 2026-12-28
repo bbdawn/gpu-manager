@@ -93,7 +93,7 @@ export default function NodeRegisterPage() {
   const isAgent = method.key.startsWith("agent");
 
   return (
-    <Page title="노드 등록" crumb={{ to: "/nodes", label: "노드 접속" }}>
+    <Page title="노드 등록" collected={false} crumb={{ to: "/nodes", label: "노드 접속" }}>
       <form
         onSubmit={(e) => {
           e.preventDefault();

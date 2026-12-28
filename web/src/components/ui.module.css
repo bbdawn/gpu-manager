@@ -2265,3 +2265,71 @@ a.cabNoteName {
 .rowMenuWhy {
   font-size: 12px;
 }
+
+/* 수집 시각 */
+.fresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  font-size: 12px;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+.freshDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+/* 여러 행 선택 */
+.checkCell {
+  width: 36px;
+  padding-right: 0 !important;
+}
+.checkCell input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--brand);
+}
+.bulkBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--brand-bg);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+.bulkRun {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-control);
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.bulkDanger {
+  border-color: var(--bad);
+  background: var(--bad);
+}
+.bulkRun:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.emptyError {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 0;
+}
+.emptyError strong {
+  color: var(--text-default);
+}

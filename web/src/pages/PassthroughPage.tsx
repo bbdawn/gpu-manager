@@ -12,6 +12,7 @@ import {
   Mono,
   Note,
   Page,
+  RowMenu,
   Plan,
   Panel,
   Split,
@@ -35,7 +36,10 @@ export default function PassthroughPage() {
   const d = devices[picked];
   const target = `${d.host} / ${d.gpu}`;
   const vmLink = (vm: string) => <L to={`/workloads?w=${encodeURIComponent(vm)}`}>{vm}</L>;
-  const rebind = () => {
+  // 대상은 누른 행으로 정한다. 선택된 행과 다른 GPU 를 전환하는 실수를 막는다.
+  const rebind = (index: number) => {
+    const d = devices[index];
+    const target = `${d.host} / ${d.gpu}`;
     const to = d.driver === "vfio-pci" ? "nvidia" : "vfio-pci";
     ask({
       title: `${to}로 바인딩 전환`,
@@ -45,7 +49,7 @@ export default function PassthroughPage() {
         if (d.vm) return `VM ${d.vm}이(가) 사용 중이라 전환할 수 없습니다.`;
         setDevices((list) =>
           list.map((x, i) =>
-            i === picked
+            i === index
               ? { ...x, driver: to, state: to === "vfio-pci" ? (x.alone ? ["info", "가용"] : ["bad", "IOMMU 그룹 공유"]) : ["warn", "vfio-pci 미바인딩"] }
               : x,
           ),
@@ -99,9 +103,6 @@ export default function PassthroughPage() {
                 ]}
               />
               <Actions>
-                <Button variant="primary" onClick={rebind}>
-                  {d.driver === "vfio-pci" ? "nvidia로 바인딩 전환" : "vfio-pci로 바인딩 전환"}
-                </Button>
                 <Button to={`/maintenance?target=${encodeURIComponent(target)}`}>유지보수 작업</Button>
               </Actions>
               <Note kind="blue">바인딩 전환은 연결된 VM이 없을 때만 실행됩니다. 재부팅 후에도 유지하려면 Host 구성에 반영해야 합니다.</Note>
@@ -125,8 +126,9 @@ export default function PassthroughPage() {
                 { name: "IOMMU", weight: 8, align: "right" },
                 { name: "연결 VM", weight: 13 },
                 { name: "상태", weight: 16 },
+                { name: "작업", weight: 7 },
               ]}
-              rows={devices.map((x) => [
+              rows={devices.map((x, n) => [
                 `${x.host} / ${x.gpu}`,
                 x.model,
                 <Mono>{x.pci}</Mono>,
@@ -134,6 +136,16 @@ export default function PassthroughPage() {
                 x.iommu,
                 x.vm ? vmLink(x.vm) : <Dim>없음</Dim>,
                 <Status kind={x.state[0]}>{x.state[1]}</Status>,
+                <RowMenu
+                  label={`${x.host} ${x.gpu}`}
+                  items={[
+                    {
+                      label: x.driver === "vfio-pci" ? "nvidia로 바인딩 전환" : "vfio-pci로 바인딩 전환",
+                      onClick: () => rebind(n),
+                      disabled: x.vm ? "VM 사용 중" : false,
+                    },
+                  ]}
+                />,
               ])}
             />
           </Tab>

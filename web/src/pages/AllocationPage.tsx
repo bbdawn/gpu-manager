@@ -21,6 +21,7 @@ import {
   Plan,
   useAction,
   HBars,
+  RowMenu,
 } from "@/components";
 import { useState } from "react";
 import { totalRemaining, useMig } from "@/mocks/mig";
@@ -42,6 +43,7 @@ export default function AllocationPage() {
     ask({
       title: "리소스 회수",
       submitLabel: "회수",
+      confirmText: r.vm,
       body: (
         <Plan items={[`${r.host}에서 ${r.vm}이(가) 쓰던 ${r.resource}의 mdev 삭제`, "VM이 삭제된 상태인지 OpenStack에서 다시 확인", "VM이 남아 있으면 거부"]} />
       ),
@@ -338,14 +340,17 @@ export default function AllocationPage() {
               columns={[
                 { name: "VM", weight: 26 },
                 { name: "리소스", weight: 22 },
-                { name: "회수 상태", weight: 28 },
-                { name: "작업", weight: 24 },
+                { name: "회수 상태", weight: 38 },
+                { name: "작업", weight: 14 },
               ]}
               rows={reclaims.map((r, n) => [
                 r.vm,
                 r.resource,
                 <Status kind={r.state === "회수 완료" ? "ok" : r.state === "회수 대기" ? "warn" : "bad"}>{r.state}</Status>,
-                r.state === "회수 완료" ? <Dim>-</Dim> : <Button onClick={() => reclaim(n)}>회수 실행</Button>,
+                <RowMenu
+                  label={r.vm}
+                  items={[{ label: "회수 실행", danger: true, onClick: () => reclaim(n), disabled: r.state === "회수 완료" ? "회수 끝남" : false }]}
+                />,
               ])}
             />
             <Note>VM 삭제 후 10분이 지나도 mdev가 남아 있으면 「확인 필요」로 표시합니다.</Note>
