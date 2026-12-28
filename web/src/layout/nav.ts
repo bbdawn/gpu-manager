@@ -13,6 +13,8 @@ export const nav: NavGroup[] = [
     items: [
       { to: "/datacenter", label: "데이터센터 · Rack", also: ["/racks"] },
       { to: "/hosts", label: "Host" },
+      { to: "/switches", label: "스위치" },
+      { to: "/storage", label: "스토리지" },
       { to: "/config", label: "구성 · Drift" },
     ],
   },

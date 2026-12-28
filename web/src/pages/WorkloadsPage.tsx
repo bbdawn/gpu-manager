@@ -36,10 +36,10 @@ export default function WorkloadsPage() {
                 items={[
                   ...trailTo({ host: selected.host })
                     .slice(0, 3)
-                    .map((t, i): [string, React.ReactNode] => [["Data Center", "구역", "Rack"][i], <L to={t.to}>{t.label.replace("Rack ", "")}</L>]),
+                    .map((t, i): [string, React.ReactNode] => [["데이터센터", "구역", "Rack"][i], <L to={t.to}>{t.label.replace("Rack ", "")}</L>]),
                   ["Host", <L to={`/hosts/${selected.host}`}>{selected.host}</L>],
-                  ["GPU Card", <L to={gpuPath(selected.host, selected.gpu)}>{selected.gpu}</L>],
-                  ["GPU Resource", selected.resource],
+                  ["GPU 카드", <L to={gpuPath(selected.host, selected.gpu)}>{selected.gpu}</L>],
+                  ["GPU 자원", selected.resource],
                   ["Workload", `${selected.name} (${selected.kind})`],
                   ["프로젝트", selected.project],
                   ["소유자", selected.owner],

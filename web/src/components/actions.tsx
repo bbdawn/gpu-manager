@@ -1,3 +1,4 @@
+import { Select } from "./select";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Dialog, FormRow } from "./dialog";
 import s from "./ui.module.css";
@@ -89,11 +90,7 @@ export function useAction(): [ReactNode, (a: Ask) => void] {
       {a.fields?.map((f, i) => (
         <FormRow key={f.name} label={f.label} hint={f.hint}>
           {f.type === "select" ? (
-            <select name={f.name} defaultValue={f.defaultValue} required={!f.optional} autoFocus={i === 0}>
-              {f.options?.map((o) => (
-                <option key={o}>{o}</option>
-              ))}
-            </select>
+            <Select block name={f.name} label={f.label} defaultValue={f.defaultValue} options={f.options ?? []} autoFocus={i === 0} />
           ) : (
             <input name={f.name} type={f.type ?? "text"} defaultValue={f.defaultValue} placeholder={f.placeholder} required={!f.optional} autoFocus={i === 0} />
           )}

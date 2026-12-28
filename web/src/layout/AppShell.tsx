@@ -2,9 +2,11 @@ import { Toasts } from "@/components/actions";
 import { Suspense, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router";
 import { Icon } from "@/components";
-import { datacenters, useInfra } from "@/mocks/infra";
+import { isMock } from "@/api/client";
+import { isLivePath } from "./live";
 import { isActive, nav, type NavGroup } from "./nav";
-import { ScopeProvider, useScope, zonesOf } from "./scope";
+import { ScopeProvider } from "./scope";
+import { ScopePicker } from "./ScopePicker";
 import s from "./shell.module.css";
 
 function Group({ group, pathname }: { group: NavGroup; pathname: string }) {
@@ -43,36 +45,6 @@ function Group({ group, pathname }: { group: NavGroup; pathname: string }) {
   );
 }
 
-/** 조회 범위 선택. 고른 값은 데이터센터·Host 화면의 목록을 좁힌다. */
-function ScopeSelect() {
-  const scope = useScope();
-  useInfra();
-  return (
-    <div className={s.scope}>
-      <label className={s.scopeField}>
-        <span>데이터센터</span>
-        <select value={scope.datacenter} onChange={(e) => scope.setDatacenter(e.target.value)}>
-          <option value="all">전체</option>
-          {datacenters.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className={s.scopeField}>
-        <span>구역</span>
-        <select value={scope.zone} onChange={(e) => scope.setZone(e.target.value)}>
-          <option value="all">전체</option>
-          {zonesOf(scope.datacenter).map((z) => (
-            <option key={z}>{z}</option>
-          ))}
-        </select>
-      </label>
-    </div>
-  );
-}
-
 /** 헤더, 왼쪽 메뉴, 본문 영역. 모든 화면이 이 틀 안에 그려진다. */
 export default function AppShell() {
   return (
@@ -90,9 +62,10 @@ function Shell() {
         <Link to="/" className={s.brand}>
           <Icon name="memory_alt" />
           GPU Manager
-          <span className={s.badge}>예시 데이터</span>
+          {/* 실제 서버에 연결된 빌드에서는 노드 화면만 실제 데이터다. 나머지는 예시 데이터임을 계속 알린다. */}
+          <span className={s.badge}>{isMock || !isLivePath(pathname) ? "예시 데이터" : "실제 데이터"}</span>
         </Link>
-        <ScopeSelect />
+        <ScopePicker />
         <div className={s.user}>
           <Icon name="account_circle" />
           운영자

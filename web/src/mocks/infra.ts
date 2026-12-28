@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 
 export type Health = "ok" | "warn" | "bad";
 
-export type RackDevice = { u: number; size: number; label: string; kind: "switch" | "gpu" | "pdu" | "etc"; host?: string; note?: string };
+export type RackDevice = { u: number; size: number; label: string; kind: "switch" | "gpu" | "storage" | "pdu" | "etc"; host?: string; note?: string };
 
 export type Rack = {
   id: string;
@@ -51,6 +51,7 @@ export let datacenters: Datacenter[] = [
 ];
 
 const tor = (u: number, label: string): RackDevice => ({ u, size: 1, label, kind: "switch" });
+const stor = (u: number, label: string, note: string): RackDevice => ({ u, size: 2, label, kind: "storage", note });
 const pdu = (u: number, label: string): RackDevice => ({ u, size: 1, label, kind: "pdu" });
 const gpu = (u: number, host: string, model: string, note?: string): RackDevice => ({ u, size: 4, label: host, kind: "gpu", host, note: note ?? model });
 
@@ -72,6 +73,7 @@ export let racks: Rack[] = [
       tor(40, "mgmt-a11 · 1G"),
       gpu(30, "gpu-node-01", "H100 × 8", "H100 × 8 · PCIe 저하"),
       gpu(24, "gpu-node-02", "H100 × 8"),
+      stor(18, "stor-a11", "NVMe 24베이 · 184 TB"),
       pdu(2, "PDU-A · 12 kW"),
       pdu(1, "PDU-B · 12 kW"),
     ],
@@ -91,7 +93,7 @@ export let racks: Rack[] = [
       tor(42, "tor-a12-1 · 100G Eth"),
       tor(41, "mgmt-a12 · 1G"),
       gpu(30, "gpu-node-03", "A100 × 4", "A100 × 4 · Xid 79"),
-      { u: 20, size: 2, label: "storage-a12", kind: "etc", note: "NVMe JBOF" },
+      stor(20, "stor-a12", "NVMe JBOF · 24베이"),
       pdu(2, "PDU-A · 12 kW"),
       pdu(1, "PDU-B · 12 kW"),
     ],
@@ -113,6 +115,7 @@ export let racks: Rack[] = [
       tor(40, "mgmt-b21 · 1G"),
       gpu(30, "gpu-node-11", "H200 × 8"),
       gpu(24, "gpu-node-12", "H200 × 8", "H200 × 8 · Driver Drift"),
+      stor(18, "stor-b21", "NVMe 24베이 · 368 TB"),
       pdu(2, "PDU-A · 12 kW"),
       pdu(1, "PDU-B · 12 kW"),
     ],
@@ -133,6 +136,7 @@ export let racks: Rack[] = [
       tor(41, "mgmt-d01 · 1G"),
       gpu(30, "gpu-node-21", "A100 × 8", "A100 × 8 · Orphan mdev"),
       gpu(24, "gpu-node-22", "A100 × 8", "A100 × 8 · 인증 실패"),
+      stor(18, "stor-d01", "SAS 12베이 · 96 TB"),
       pdu(2, "PDU-A · 10 kW"),
       pdu(1, "PDU-B · 10 kW"),
     ],
@@ -390,7 +394,7 @@ export function saveRack(id: string | null, input: RackInput): string | null {
 
 function fits(rack: Rack, u: number, size: number, except?: string): string | null {
   if (!Number.isInteger(u) || u < 1 || u + size - 1 > unitsOf(rack)) return `U 위치는 1부터 ${unitsOf(rack) - size + 1} 사이여야 합니다.`;
-  const hit = rack.devices.find((d) => d.host !== except && u <= d.u + d.size - 1 && d.u <= u + size - 1);
+  const hit = rack.devices.find((d) => (except === undefined || d.host !== except) && u <= d.u + d.size - 1 && d.u <= u + size - 1);
   return hit ? `U${hit.u}${hit.size > 1 ? `-${hit.u + hit.size - 1}` : ""}에 ${hit.label}이(가) 있습니다.` : null;
 }
 

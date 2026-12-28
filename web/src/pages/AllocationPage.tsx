@@ -1,3 +1,4 @@
+import { allWorkloads } from "@/mocks/workloads";
 // 목업 화면: 값이 코드에 직접 들어 있다. 실제 데이터로 바꿀 때는 pages/NodesPage.tsx 처럼 API 훅을 거친다.
 import {
   Bar,
@@ -19,6 +20,7 @@ import {
   TabPanel,
   Plan,
   useAction,
+  HBars,
 } from "@/components";
 import { useState } from "react";
 import { totalRemaining, useMig } from "@/mocks/mig";
@@ -50,6 +52,13 @@ export default function AllocationPage() {
       done: `${r.vm}의 ${r.resource}을(를) 회수했습니다.`,
     });
   };
+  const all = allWorkloads();
+  const byProject = [...new Set(all.map((w) => w.project))]
+    .map((project) => {
+      const list = all.filter((w) => w.project === project);
+      return { project, count: list.length, util: Math.round(list.reduce((n, w) => n + w.util, 0) / list.length) };
+    })
+    .sort((a, b) => b.count - a.count);
   return (
     <Page
       title="할당 현황"
@@ -72,6 +81,14 @@ export default function AllocationPage() {
       <Split
         side={
           <>
+            <Panel title="프로젝트별 Workload">
+              <HBars
+                label="프로젝트별 Workload 수"
+                max={Math.max(...byProject.map((x) => x.count))}
+                items={byProject.map((x) => ({ label: x.project, value: x.count, text: `${x.count}개 · 평균 사용률 ${x.util}%` }))}
+              />
+              <Note>Workload · VM 화면의 목록을 프로젝트로 묶은 값입니다.</Note>
+            </Panel>
             <Panel title="생성 가능 용량">
               <DataTable
                 minWidth={300}

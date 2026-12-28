@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:server": "tsc --noEmit && VITE_API_MOCK=false vite build",
+    "dev:server": "VITE_API_MOCK=false vite",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

@@ -1,4 +1,4 @@
-import { Bar, Button, DataTable, Dim, L, Page, Panel, Status, Tiles, Toolbar, type StatusKind } from "@/components";
+import { Bar, Button, DataTable, Dim, L, Page, Panel, Status, Tiles, Toolbar, type StatusKind, MiniGpus } from "@/components";
 import { useScope } from "@/layout/scope";
 import { datacenterOf, hosts, rackOf, useInfra, type Host } from "@/mocks/infra";
 
@@ -51,18 +51,18 @@ export default function HostListPage() {
           match={{ Agent: (r) => !r.text.includes("SSH"), SSH: (r) => r.text.includes("SSH") }}
         />
         <DataTable
-          minWidth={1100}
+          minWidth={1180}
           columns={[
             { name: "Host", weight: 10 },
             { name: "위치", weight: 10 },
             { name: "Rack", weight: 5 },
             { name: "모델", weight: 8 },
-            { name: "GPU", weight: 9 },
+            { name: "GPU", weight: 11 },
             { name: "할당", weight: 13 },
             { name: "OS", weight: 12 },
             { name: "Kernel", weight: 10 },
             { name: "Driver", weight: 11 },
-            { name: "Agent", weight: 13 },
+            { name: "Agent", weight: 11 },
             { name: "상태", weight: 21 },
           ]}
           rows={list.map((h) => {
@@ -72,7 +72,10 @@ export default function HostListPage() {
               rack ? `${datacenterOf(rack.datacenter)?.name} ${rack.zone}` : <Status kind="off">위치 미지정</Status>,
               rack ? <L to={`/racks/${rack.id}`}>{rack.id}</L> : <Dim>-</Dim>,
               h.model,
-              `${h.gpuModel.split(" ")[0]} × ${h.gpus}`,
+              <>
+                {`${h.gpuModel.split(" ")[0]} × ${h.gpus}`}
+                <MiniGpus host={h.name} />
+              </>,
               <Bar value={Math.round((h.allocated * 100) / h.capacity)} width={48} label={`${h.allocated} / ${h.capacity}`} />,
               h.os,
               h.kernel,

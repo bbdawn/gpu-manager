@@ -1,3 +1,4 @@
+import { Select } from "./select";
 import {
   Children,
   createContext,
@@ -148,22 +149,16 @@ export function DataTable({ columns, rows: allRows, minWidth = 720, selected, on
       {pager && (
         <div className={s.pager}>
           <span className={s.pagerCount}>{rows.length > size ? `총 ${rows.length}건 중 ${first + 1}–${first + shown.length}` : `총 ${rows.length}건`}</span>
-          <label className={s.pagerSize}>
-            <span className="sr-only">페이지당 행 수</span>
-            <select
-              value={size}
-              onChange={(e) => {
-                setSize(Number(e.target.value));
-                setPageNo(0);
-              }}
-            >
-              {[...new Set([pageSize, ...pageSizes])]
-                .sort((a, b) => a - b)
-                .map((n) => (
-                  <option key={n} value={n}>{`${n}개씩`}</option>
-                ))}
-            </select>
-          </label>
+          <Select
+            size="sm"
+            label="페이지당 행 수"
+            value={String(size)}
+            onChange={(v) => {
+              setSize(Number(v));
+              setPageNo(0);
+            }}
+            options={[...new Set([pageSize, ...pageSizes])].sort((a, b) => a - b).map((n) => ({ value: String(n), label: `${n}개씩` }))}
+          />
           <nav className={s.pagerNav} aria-label="페이지">
             <button type="button" className={s.pagerBtn} aria-label="이전 페이지" disabled={page === 0} onClick={() => setPageNo(page - 1)}>
               <Icon name="chevron_right" className={s.flip} />

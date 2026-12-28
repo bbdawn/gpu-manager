@@ -1,7 +1,7 @@
 // MIG 구성은 목업 저장소(mocks/mig)를 읽고 바꾼다. 실제로는 Host 의 NVML 이 이 자리를 맡는다.
 import { useState } from "react";
 import {
-  Actions,
+  Dialog,
   Button,
   DataTable,
   Dim,
@@ -15,6 +15,8 @@ import {
   Panel,
   Plan,
   RadioCards,
+  RowMenu,
+  SubTitle,
   SliceMap,
   Split,
   Status,
@@ -40,40 +42,18 @@ export default function MigPage() {
   const hostNames = Object.keys(migHosts);
   const [host, setHost] = useState(hostNames[0]);
   const [gpuIndex, setGpuIndex] = useState(0);
-  const [profileIndex, setProfileIndex] = useState(0);
+  // 생성 창의 대상. 표에서 누른 행의 GPU 로 고정되고, 창 안에서는 바꿀 수 없다.
+  const [creating, setCreating] = useState<number | null>(null);
   const [dialog, ask] = useAction();
   const gpus = migHosts[host];
   const gpu = gpus[gpuIndex];
   const model = hosts.find((h) => h.name === host)?.gpuModel ?? "H100 80GB";
-  const profile = profiles[profileIndex];
-  const starts = freeStarts(gpu, profile);
   const label = `${host} / GPU ${gpuIndex}`;
 
   const pickHost = (name: string) => {
     setHost(name);
     setGpuIndex(0);
   };
-  const create = () =>
-    ask({
-      title: "MIG Instance 생성",
-      submitLabel: "생성",
-      body: (
-        <Plan
-          items={[
-            `${host}의 GPU ${gpuIndex}에 GPU instance 생성 (${profile.name}, Profile ID ${profile.id})`,
-            `위치: 슬라이스 ${starts[0]}${profile.size > 1 ? `–${starts[0] + profile.size - 1}` : ""}`,
-            "GI 전체를 쓰는 기본 compute instance 생성",
-            "CI 생성에 실패하면 GI를 되돌림",
-          ]}
-        />
-      ),
-      onConfirm: () => {
-        const made = createInstance(host, gpuIndex, profile.name);
-        if (typeof made === "string") return made;
-        requestJob("MIG Instance 생성", label, { detail: `${profile.name} · GI ${made.gi}` });
-        toast(`${label}에 ${profile.name}을(를) 생성했습니다. GI ${made.gi} · CI ${made.ci} · 슬라이스 ${made.start}`);
-      },
-    });
   const remove = (gi: number, name: string) =>
     ask({
       title: "MIG Instance 삭제",
@@ -86,79 +66,44 @@ export default function MigPage() {
       },
       done: `${label}의 GI ${gi}을(를) 삭제했습니다.`,
     });
-  const changeMode = () =>
-    ask({
+  const changeMode = (index: number) => {
+    const g = gpus[index];
+    const target = `${host} / GPU ${index}`;
+    return ask({
       title: "MIG 모드 변경",
       submitLabel: "변경",
       body: (
         <Plan
           items={[
-            `${label}의 MIG 모드를 ${gpu.mode === "on" ? "끔" : gpu.mode === "off" ? "켬 (재부팅 또는 GPU Reset 후 적용)" : "켜지 않고 되돌림"}`,
+            `${target}의 MIG 모드를 ${g.mode === "on" ? "끔" : g.mode === "off" ? "켬 (재부팅 또는 GPU Reset 후 적용)" : "켜지 않고 되돌림"}`,
             "Instance가 남아 있으면 거부",
           ]}
         />
       ),
       onConfirm: () => {
-        const rejected = toggleMode(host, gpuIndex);
+        const rejected = toggleMode(host, index);
         if (rejected) return rejected;
-        requestJob("MIG 구성 변경", label, { detail: "MIG 모드 변경" });
+        requestJob("MIG 구성 변경", target, { detail: "MIG 모드 변경" });
       },
-      done: `${label}의 MIG 모드 변경을 기록했습니다.`,
+      done: `${target}의 MIG 모드 변경을 기록했습니다.`,
     });
+  };
 
   return (
     <Page title="MIG" actions={<Button icon="refresh">새로 고침</Button>}>
       {dialog}
+      {creating !== null && <MigCreateForm key={`${host}-${creating}`} host={host} gpuIndex={creating} model={model} onClose={() => setCreating(null)} />}
       <Split
         side={
           <>
-            <Panel title="MIG Instance 생성">
+            <Panel title={`GPU ${gpuIndex} Profile 구성`}>
               <KV
                 labelWidth={72}
                 items={[
                   ["Host", host],
-                  ["GPU", `GPU ${gpuIndex} (${model})`],
+                  ["모델", model],
                 ]}
               />
-              {gpu.mode === "on" ? (
-                <>
-                  <RadioCards
-                    key={`${host}-${gpuIndex}`}
-                    legend="Profile"
-                    defaultIndex={profileIndex}
-                    onChange={setProfileIndex}
-                    items={profiles.map((p) => ({ label: p.name, meta: `잔여 ${remaining(gpu, p)}`, disabled: remaining(gpu, p) === 0 }))}
-                  />
-                  <KV
-                    labelWidth={124}
-                    items={[
-                      [
-                        "생성 위치",
-                        starts.length ? `슬라이스 ${starts[0]}${profile.size > 1 ? `–${starts[0] + profile.size - 1}` : ""} (자동 선택)` : "놓을 자리 없음",
-                      ],
-                      ["Compute Instance", "기본 CI 1개 (GI 전체)"],
-                    ]}
-                  />
-                  <Note kind="blue">{`GPU ${gpuIndex}에만 생성합니다. CI 생성에 실패하면 GI를 되돌립니다.`}</Note>
-                  <Actions>
-                    {starts.length ? (
-                      <Button variant="primary" onClick={create}>
-                        생성
-                      </Button>
-                    ) : (
-                      <Dim>{`${profile.name}을(를) 놓을 빈 슬라이스가 없습니다.`}</Dim>
-                    )}
-                  </Actions>
-                </>
-              ) : (
-                <Note>
-                  {gpu.mode === "pending"
-                    ? "MIG 모드가 재부팅 후 켜집니다. 그 뒤에 Instance를 만들 수 있습니다."
-                    : "MIG 모드가 꺼진 GPU입니다. [MIG 모드 변경]으로 먼저 켜 주세요."}
-                </Note>
-              )}
-            </Panel>
-            <Panel title="Profile 구성">
               <DataTable
                 minWidth={300}
                 columns={[
@@ -178,20 +123,20 @@ export default function MigPage() {
           actions={
             <>
               <HostSelect options={hostNames} value={host} onChange={pickHost} />
-              <Button onClick={changeMode}>MIG 모드 변경</Button>
             </>
           }
         >
           <DataTable
-            minWidth={760}
+            minWidth={780}
             selected={gpuIndex}
             onSelect={setGpuIndex}
             columns={[
-              { name: "GPU", weight: 10 },
-              { name: "MIG 모드", weight: 16 },
-              { name: "슬라이스 배치", weight: 28 },
-              { name: "Instance", weight: 10, align: "right" },
-              { name: "추가 생성 가능", weight: 36 },
+              { name: "GPU", weight: 9 },
+              { name: "MIG 모드", weight: 17 },
+              { name: "슬라이스 배치", weight: 26 },
+              { name: "Instance", weight: 9, align: "right" },
+              { name: "추가 생성 가능", weight: 31 },
+              { name: "작업", weight: 8 },
             ]}
             rows={gpus.map((g, i) => {
               const can = profiles.map((p) => [p, remaining(g, p)] as const).filter(([, n]) => n > 0);
@@ -201,6 +146,21 @@ export default function MigPage() {
                 g.mode === "off" ? <Dim>MIG 미사용</Dim> : <SliceMap cells={sliceCells(g)} />,
                 String(g.instances.length),
                 g.mode === "pending" ? <Dim>모드 전환 후 가능</Dim> : can.length ? can.map(([p, n]) => `${short(p.name)} × ${n}`).join(", ") : <Dim>없음</Dim>,
+                <RowMenu
+                  label={`${host} GPU ${i}`}
+                  items={[
+                    {
+                      label: "Instance 생성",
+                      onClick: () => setCreating(i),
+                      disabled: g.mode === "off" ? "MIG 꺼짐" : g.mode === "pending" ? "모드 전환 후 가능" : can.length === 0 ? "빈 슬라이스 없음" : false,
+                    },
+                    {
+                      label: g.mode === "on" ? "MIG 끄기" : g.mode === "off" ? "MIG 켜기" : "MIG 전환 취소",
+                      onClick: () => changeMode(i),
+                      disabled: g.mode === "on" && g.instances.length > 0 ? "Instance 있음" : false,
+                    },
+                  ]}
+                />,
               ];
             })}
           />
@@ -214,9 +174,9 @@ export default function MigPage() {
               { name: "Profile", weight: 16 },
               { name: "위치", weight: 9 },
               { name: "mdev UUID", weight: 16 },
-              { name: "OpenStack VM", weight: 19 },
-              { name: "상태", weight: 14 },
-              { name: "작업", weight: 12 },
+              { name: "OpenStack VM", weight: 21 },
+              { name: "상태", weight: 16 },
+              { name: "작업", weight: 8 },
             ]}
             rows={[...gpu.instances]
               .sort((a, b) => a.start - b.start)
@@ -228,17 +188,83 @@ export default function MigPage() {
                 i.uuid ? <Mono>{i.uuid}</Mono> : <Dim>없음</Dim>,
                 i.vm ? <L to={`/workloads?w=${encodeURIComponent(i.vm)}`}>{i.vm}</L> : <Dim>없음</Dim>,
                 i.vm ? <Status kind="ok">사용 중</Status> : <Status kind="off">미할당</Status>,
-                i.vm ? (
-                  <Dim>삭제 불가</Dim>
-                ) : (
-                  <Button danger onClick={() => remove(i.gi, i.profile)}>
-                    삭제
-                  </Button>
-                ),
+                <RowMenu
+                  label={`GI ${i.gi}`}
+                  items={[{ label: "삭제", danger: true, onClick: () => remove(i.gi, i.profile), disabled: i.vm ? "VM 사용 중" : false }]}
+                />,
               ])}
           />
         </Panel>
       </Split>
     </Page>
+  );
+}
+
+/**
+ * MIG Instance 생성 창. 대상 Host 와 GPU 는 표에서 누른 행으로 고정돼 있어, 다른 GPU 를 고른 채 만드는 실수를 막는다.
+ * 실행될 내용을 창 안에서 보여주므로 [생성]이 곧 확인이다.
+ */
+function MigCreateForm({ host, gpuIndex, model, onClose }: { host: string; gpuIndex: number; model: string; onClose: () => void }) {
+  useMig();
+  const gpu = migHosts[host][gpuIndex];
+  const first = Math.max(
+    profiles.findIndex((p) => remaining(gpu, p) > 0),
+    0,
+  );
+  const [profileIndex, setProfileIndex] = useState(first);
+  const [error, setError] = useState<string | null>(null);
+  const profile = profiles[profileIndex];
+  const starts = freeStarts(gpu, profile);
+  const label = `${host} / GPU ${gpuIndex}`;
+  const where = starts.length ? `슬라이스 ${starts[0]}${profile.size > 1 ? `–${starts[0] + profile.size - 1}` : ""}` : null;
+  return (
+    <Dialog
+      open
+      title="MIG Instance 생성"
+      submitLabel="생성"
+      error={error}
+      onClose={onClose}
+      onSubmit={() => {
+        if (!where) return setError(`${profile.name}을(를) 놓을 빈 슬라이스가 없습니다.`);
+        const made = createInstance(host, gpuIndex, profile.name);
+        if (typeof made === "string") return setError(made);
+        requestJob("MIG Instance 생성", label, { detail: `${profile.name} · GI ${made.gi}` });
+        toast(`${label}에 ${profile.name}을(를) 생성했습니다. GI ${made.gi} · CI ${made.ci} · 슬라이스 ${made.start}`);
+        onClose();
+      }}
+    >
+      <SubTitle>대상</SubTitle>
+      <KV
+        labelWidth={96}
+        items={[
+          ["Host", host],
+          ["GPU", `GPU ${gpuIndex} (${model})`],
+          ["현재 배치", <SliceMap cells={sliceCells(gpu)} />],
+          ["Instance", `${gpu.instances.length}개`],
+        ]}
+      />
+      <RadioCards
+        legend="Profile"
+        defaultIndex={first}
+        onChange={(i) => {
+          setProfileIndex(i);
+          setError(null);
+        }}
+        items={profiles.map((p) => ({ label: p.name, meta: `${p.memory} · 잔여 ${remaining(gpu, p)}`, disabled: remaining(gpu, p) === 0 }))}
+      />
+      <SubTitle>실행할 내용</SubTitle>
+      {where ? (
+        <Plan
+          items={[
+            `${host}의 GPU ${gpuIndex}에 GPU instance 생성 (${profile.name}, Profile ID ${profile.id})`,
+            `위치: ${where} (자동 선택)`,
+            "GI 전체를 쓰는 기본 compute instance 1개 생성",
+            "CI 생성에 실패하면 GI를 되돌림",
+          ]}
+        />
+      ) : (
+        <Note>{`${profile.name}을(를) 놓을 빈 슬라이스가 없습니다. 다른 Profile을 골라 주세요.`}</Note>
+      )}
+    </Dialog>
   );
 }

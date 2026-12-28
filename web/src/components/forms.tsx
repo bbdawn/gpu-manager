@@ -1,3 +1,4 @@
+import { Select } from "./select";
 import { useId, useState, type ReactNode } from "react";
 import s from "./ui.module.css";
 
@@ -72,19 +73,7 @@ export function RadioCards({
 }
 
 export function HostSelect({ options, value, onChange }: { options: string[]; value?: string; onChange?: (value: string) => void }) {
-  const id = useId();
-  return (
-    <>
-      <label htmlFor={id} className="sr-only">
-        Host
-      </label>
-      <select id={id} className={s.select} value={value} onChange={onChange ? (e) => onChange(e.target.value) : undefined}>
-        {options.map((o) => (
-          <option key={o}>{o}</option>
-        ))}
-      </select>
-    </>
-  );
+  return <Select size="sm" label="Host" value={value} onChange={onChange} options={options} />;
 }
 
 export function Field({

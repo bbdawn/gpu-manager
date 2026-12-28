@@ -22,8 +22,11 @@ import {
   Tab,
   TabPanel,
   IconButton,
+  SubTitle,
+  Grid,
 } from "@/components";
 import { datacenterOf, hostOf, rackOf, trailTo, useInfra } from "@/mocks/infra";
+import { ipmiOf, linksOf } from "@/mocks/oob";
 import { HostPlaceForm } from "./InfraForms";
 
 /** Host 한 대의 개요: 서버 상태, OS, Driver, Agent, GPU 카드, 최근 이벤트. */
@@ -45,6 +48,8 @@ export default function HostDetailPage() {
   const short = host.gpuModel.split(" ")[0];
   const mode = short === "H200" ? "Passthrough" : short === "A100" && host.name === "gpu-node-03" ? "vGPU" : "MIG";
   const down = host.agentState === "down";
+  const ipmi = ipmiOf(host);
+  const links = linksOf(host.name);
 
   return (
     <Page
@@ -189,6 +194,42 @@ export default function HostDetailPage() {
                 [<Num>2026-12-22 03:00:00</Num>, <Tag>Agent</Tag>, "Inventory 수집 완료", <Status kind="ok">정보</Status>],
               ]}
             />
+          </Tab>
+          <Tab label="하드웨어 · 연결">
+            <Grid minWidth={320}>
+              <div>
+                <SubTitle>하드웨어 상태 (IPMI)</SubTitle>
+                {down && <Note>OS 접속은 끊겼지만 BMC는 응답합니다. 아래 값은 IPMI로 읽은 것입니다.</Note>}
+                <KV
+                  labelWidth={88}
+                  items={[
+                    ["전원", <Status kind={ipmi.power === "On" ? "ok" : "off"}>{ipmi.power === "On" ? "켜짐" : "꺼짐"}</Status>],
+                    ["소비 전력", `${ipmi.powerW.toLocaleString()} W`],
+                    ["흡기 / CPU", `${ipmi.inletC}℃ / ${ipmi.cpuC}℃`],
+                    ["팬", <Status kind={ipmi.fans.ok === ipmi.fans.total ? "ok" : "warn"}>{`${ipmi.fans.ok} / ${ipmi.fans.total} 정상`}</Status>],
+                    ["전원 장치", <Status kind={ipmi.psus.ok === ipmi.psus.total ? "ok" : "warn"}>{`${ipmi.psus.ok} / ${ipmi.psus.total} 정상`}</Status>],
+                    ["이벤트 로그", ipmi.sel.length ? `미확인 ${ipmi.sel.length}건` : <Dim>미확인 이벤트 없음</Dim>],
+                    ...ipmi.sel.map((e) => [e.at, <Status kind={e.severity}>{e.text}</Status>] as [string, React.ReactNode]),
+                  ]}
+                />
+              </div>
+              <div>
+                <SubTitle>스위치 연결 (LLDP)</SubTitle>
+                {links.length === 0 ? (
+                  <Note>Rack에 배치되지 않았거나 LLDP 이웃이 없습니다.</Note>
+                ) : (
+                  <KV
+                    labelWidth={88}
+                    items={links.map(({ sw, port }) => [
+                      port.neighborPort ?? "-",
+                      <>
+                        <Status kind={port.up ? "ok" : "bad"}>{port.up ? "Up" : "Down"}</Status> <L to="/switches">{sw.name}</L> <Dim>{port.port}</Dim>
+                      </>,
+                    ])}
+                  />
+                )}
+              </div>
+            </Grid>
           </Tab>
         </TabPanel>
       </Split>

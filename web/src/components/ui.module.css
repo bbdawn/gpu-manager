@@ -826,11 +826,10 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 10px;
+  gap: 10px;
+  padding: 0 8px 0 5px;
   border-radius: 4px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-subtle);
   background: var(--layer-01);
   font-size: 13px;
   color: var(--text-default);
@@ -841,16 +840,23 @@ a.rackDev:hover {
   color: var(--text-default);
 }
 .rackDev-gpu {
-  border-color: var(--brand);
-  background: var(--brand-bg);
   font-weight: 600;
 }
-.rackDev-switch {
-  background: var(--tag-gray-bg);
+.rackDevArt {
+  flex: none;
+  display: block;
 }
-.rackDev-pdu {
-  background: var(--warn-bg);
-  border-color: var(--warn);
+.rackDevText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 17px;
+}
+.rackDevText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .rackDev-empty {
   border-style: dashed;
@@ -1409,4 +1415,853 @@ button.tabOn {
 }
 .linkBtn:hover {
   text-decoration: underline;
+}
+
+/* ---- 데이터센터 바닥 그림: 건물(hall) → 구역(aisle) → 랙(cab) ---- */
+.hall {
+  --cab-frame: #2b313b;
+  --cab-bay: #151a21;
+  --cab-metal: #4a5361;
+  --cab-metal-hi: #6a7483;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--layer-02);
+  padding: 10px 10px 10px;
+}
+.halls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+.hallTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.hallTitle span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-subtle);
+}
+.hallRows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+.aisle {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 28px 8px 10px;
+  border-radius: 6px;
+  background: var(--layer-01);
+  border: 1px solid var(--border-subtle);
+}
+.aisleTitle {
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--layer-01);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+.aisleRacks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  min-height: 40px;
+}
+.cab {
+  width: 220px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cabName {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--layer-01);
+  color: var(--text-default);
+}
+.cabName strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--brand-text);
+}
+.cabName:hover {
+  text-decoration: none;
+  background: var(--brand-bg);
+}
+.cabBay {
+  position: relative;
+  /* 빈 U 칸의 눈금 */
+  background: #111418 repeating-linear-gradient(0deg, transparent 0 10px, #23272e 10px 11px);
+  border-radius: 2px;
+}
+.cabSlot {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.cabLed {
+  flex: none;
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--off);
+}
+.cabLed-ok {
+  background: #4ad66a;
+}
+.cabLed-warn {
+  background: #ffb347;
+  border-radius: 1px;
+}
+.cabLed-bad {
+  background: #ff5a68;
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+.cabBody {
+  display: flex;
+  align-items: flex-end;
+}
+.cabRuler {
+  position: relative;
+  flex: none;
+  width: 14px;
+  font: 9px/11px var(--font-mono);
+  color: var(--text-placeholder);
+}
+.cabRuler span {
+  position: absolute;
+  right: 3px;
+}
+.cabFrame {
+  position: relative;
+  flex: none;
+  width: 118px;
+  box-sizing: border-box;
+  padding: 0 7px 6px;
+  border-radius: 4px 4px 2px 2px;
+  background-color: #23272e;
+  /* 양옆 기둥(마운팅 레일)의 사각 구멍 */
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 3px, #0d0f12 3px 6px, transparent 6px 11px),
+    repeating-linear-gradient(0deg, transparent 0 3px, #0d0f12 3px 6px, transparent 6px 11px);
+  background-size:
+    3px 100%,
+    3px 100%;
+  background-position:
+    2px 16px,
+    calc(100% - 2px) 16px;
+  background-repeat: no-repeat;
+  border: 1px solid #3d444e;
+  box-shadow: 0 8px 12px -6px rgba(0, 0, 0, 0.4);
+  margin-bottom: 8px;
+}
+/* 받침 다리 */
+.cabFrame::before,
+.cabFrame::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  width: 16px;
+  height: 6px;
+  border-radius: 0 0 2px 2px;
+  background: #3d444e;
+}
+.cabFrame::before {
+  left: 8px;
+}
+.cabFrame::after {
+  right: 8px;
+}
+.cabFrame-warn {
+  border-top: 3px solid var(--warn);
+}
+.cabFrame-bad {
+  border-top: 3px solid var(--bad);
+}
+.cabFrame-ok {
+  border-top: 3px solid #5d6673;
+}
+/* 랙 위쪽의 이름표 */
+.cabPlate {
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 9px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: #cfd5dd;
+}
+.cabDev {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.legendArt {
+  display: block;
+  overflow: hidden;
+  border-radius: 1px;
+}
+.legendArt svg {
+  width: 100%;
+  height: 100%;
+}
+.cabNotes {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.cabNote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 6px;
+  /* 장비 종류 색으로 그은 설명선 */
+  border-left: 2px solid var(--off);
+  margin-left: 4px;
+  font-size: 11px;
+  line-height: 13px;
+}
+.cabNote-switch {
+  border-left-color: #5d6673;
+}
+.cabNote-gpu {
+  border-left-color: #76b900;
+}
+.cabNote-storage {
+  border-left-color: #7b8490;
+}
+.cabNote-pdu {
+  border-left-color: #b89a5a;
+}
+.cabNoteName {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-default);
+}
+a.cabNoteName {
+  color: var(--brand-text);
+}
+.cabNoteSub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-subtle);
+}
+.cabStats {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 3px 6px;
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+.cabStats dd {
+  margin: 0;
+  white-space: nowrap;
+  color: var(--text-default);
+}
+.cabAir {
+  font-variant-numeric: tabular-nums;
+}
+/* 장비에 마우스를 올리면 뜨는 상세 */
+.cabTip {
+  display: none;
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 190px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #1b2028;
+  color: #fff;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.cabTip strong {
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.cabTipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.cabTipRow > span:first-child {
+  color: #a9b1bd;
+}
+.cabTip :global(span) {
+  color: inherit;
+}
+.cabSlot:hover {
+  z-index: 6;
+}
+.cabSlot:hover .cabTip {
+  display: flex;
+}
+.cabSlot:hover .cabDev {
+  outline: 2px solid var(--brand);
+  outline-offset: 0;
+}
+.hallSum {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.floorLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+.floorLegend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.floorLegend .cabDev {
+  width: 40px;
+  height: 9px;
+}
+.floorLegend .cabStorage,
+.floorLegend .cabServer {
+  height: 14px;
+}
+.floorLegend .cabServer {
+  width: 52px;
+}
+.floorLegend .cabCards {
+  height: 10px;
+}
+.floorLegend .cabLed {
+  width: 7px;
+  height: 7px;
+  box-shadow: none;
+}
+
+.cabDim {
+  opacity: 0.25;
+}
+.cabGap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  border: 1px dashed #4ad66a;
+  border-radius: 2px;
+  background: rgba(74, 214, 106, 0.18);
+}
+.cabNoteFree {
+  border-left-color: var(--ok);
+}
+.floorBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.floorBar .floorLegend {
+  margin: 0 0 0 auto;
+}
+
+/* GPU 지도 */
+.fleet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fleetBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.fleetPick {
+  display: flex;
+  gap: 6px;
+}
+.fleetLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+.fleetLegend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fleetRamp {
+  display: flex;
+  gap: 2px;
+}
+.fleetSw {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.fleetRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fleetRow {
+  display: grid;
+  grid-template-columns: 104px 84px minmax(0, 232px) minmax(76px, 1fr);
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.fleetHost {
+  color: var(--brand-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fleetHost:hover {
+  text-decoration: underline;
+}
+.fleetModel {
+  font-size: 12px;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+.fleetCells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.fleetCell {
+  position: relative;
+  display: block;
+  width: 26px;
+  height: 22px;
+  border-radius: 4px;
+}
+.fleetCell:hover,
+.fleetCell:focus-visible {
+  outline: 2px solid var(--text-default);
+  outline-offset: 1px;
+  z-index: 3;
+}
+.fleet-0 {
+  background-color: #e1ecfb;
+}
+.fleet-1 {
+  background-color: #b3d0f7;
+}
+.fleet-2 {
+  background-color: #7daef2;
+}
+.fleet-3 {
+  background-color: #3d88e8;
+}
+.fleet-4 {
+  background-color: #1a5fc0;
+}
+.fleetNa {
+  background-color: #eceef1;
+  background-image: repeating-linear-gradient(135deg, transparent 0 3px, #c3c8cf 3px 4px);
+}
+.fleetMark {
+  display: block;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+}
+.fleetMark-warn {
+  background: var(--warn);
+}
+.fleetMark-bad {
+  background: var(--bad);
+  transform: rotate(45deg);
+}
+/* 칸 위에 놓일 때는 바탕색 테두리를 둘러 어떤 진하기 위에서도 보이게 한다. */
+.fleetMarkOn {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--layer-01);
+}
+.fleetMean {
+  font-size: 12px;
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fleetTip {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #1b2028;
+  color: #fff;
+  font-size: 12px;
+  line-height: 17px;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.fleetCell:hover .fleetTip,
+.fleetCell:focus-visible .fleetTip {
+  display: flex;
+}
+@media (max-width: 760px) {
+  .fleetRow {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+  .fleetModel,
+  .fleetMean {
+    display: none;
+  }
+}
+
+/* 스위치 포트 지도 */
+.ports {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 14px);
+  gap: 3px;
+  padding: 8px;
+  border-radius: 4px;
+  background: #23272e;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.port {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 2px;
+  background: #0d0f12;
+  border: 1px solid #59606b;
+}
+.port-up {
+  background: #4ad66a;
+  border-color: #4ad66a;
+}
+.port-down {
+  background: #0d0f12;
+  border: 2px solid #ff5a68;
+}
+/* Down 은 색과 함께 가로선으로도 구분한다. */
+.port-down::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 4px;
+  height: 2px;
+  background: #ff5a68;
+}
+.portUplink {
+  border-radius: 50%;
+}
+.portGap {
+  margin-right: 5px;
+}
+.portLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+.portLegend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 가로 막대 목록 */
+.hbars {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(60px, 1fr) max-content;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.hbar {
+  display: contents;
+}
+.hbarLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hbarTrack {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--layer-02);
+}
+.hbarFill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--brand);
+}
+.hbarRest {
+  background: var(--border-default);
+}
+.hbarText {
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Host 목록의 GPU 칸 줄 */
+.fleetMini {
+  display: flex;
+  gap: 2px;
+  margin-top: 3px;
+}
+.fleetMiniCell {
+  width: 7px;
+  height: 13px;
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+/* 주의·장애 칸은 테두리를 두르고, 장애는 더 굵게 한다. */
+.fleetMini-warn {
+  border: 2px solid var(--warn);
+}
+.fleetMini-bad {
+  border: 3px solid var(--bad);
+}
+
+/* 선택 상자 */
+.sel {
+  position: relative;
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+}
+.selBlock {
+  display: block;
+}
+.selBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--layer-01);
+  color: var(--text-default);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.selSm {
+  height: 32px;
+  padding-left: 10px;
+  font-size: 13px;
+}
+.selBtn:hover {
+  border-color: var(--text-subtle);
+}
+.selOpen,
+.selOpen:hover {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+.selValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.selCaret {
+  flex: none;
+  color: var(--text-subtle);
+  transition: transform 0.15s;
+}
+.selOpen .selCaret {
+  transform: rotate(180deg);
+}
+.selMenu {
+  position: fixed;
+  z-index: 60;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--layer-01);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  font-weight: 400;
+}
+.selOpt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  color: var(--text-default);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.selOptActive {
+  background: var(--brand-bg-hover);
+}
+.selOpt[aria-selected="true"] .selOptLabel {
+  color: var(--brand-text);
+  font-weight: 600;
+}
+.selCheck {
+  flex: none;
+  display: flex;
+  width: 20px;
+  color: var(--brand-text);
+}
+.selOptLabel {
+  flex: 1;
+}
+.selHint {
+  color: var(--text-subtle);
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .selCaret {
+    transition: none;
+  }
+}
+
+/* 표의 작업 메뉴 */
+.rowMenu {
+  display: inline-flex;
+}
+.rowMenuBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-subtle);
+  cursor: pointer;
+}
+.rowMenuBtn:hover {
+  background: var(--brand-bg-hover);
+  color: var(--text-default);
+}
+.rowMenuOpen,
+.rowMenuOpen:hover {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+  background: var(--layer-01);
+  color: var(--brand-text);
+}
+.rowMenuList {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 148px;
+  padding: 4px;
+  background: var(--layer-01);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+.rowMenuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-default);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rowMenuItem:hover:not(:disabled),
+.rowMenuItem:focus-visible {
+  background: var(--brand-bg-hover);
+  outline: none;
+}
+.rowMenuDanger:not(:disabled) {
+  color: var(--bad);
+}
+.rowMenuItem:disabled {
+  color: var(--text-placeholder);
+  cursor: not-allowed;
+}
+.rowMenuWhy {
+  font-size: 12px;
 }

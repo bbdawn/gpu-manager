@@ -1,7 +1,20 @@
 // 직접 등록하는 값(데이터센터, Rack, Host 위치, Rack 장비)의 등록·수정 폼.
 import { useState } from "react";
-import { Dialog, FormCols, FormList, FormListItem, FormRow } from "@/components";
-import { addDevice, datacenterOf, datacenters, hostOf, placeHost, rackOf, racks, saveDatacenter, saveRack, unitsOf, type RackDevice } from "@/mocks/infra";
+import { Dialog, FormCols, FormList, FormListItem, FormRow, Select } from "@/components";
+import {
+  addDevice,
+  datacenterOf,
+  datacenters,
+  hostOf,
+  placeHost,
+  rackOf,
+  racks,
+  saveDatacenter,
+  saveRack,
+  unitsOf,
+  useInfra,
+  type RackDevice,
+} from "@/mocks/infra";
 
 type Common = { open: boolean; onClose: () => void };
 const text = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
@@ -120,20 +133,17 @@ export function RackForm({ open, onClose, id }: Common & { id?: string }) {
       </FormRow>
       <FormCols>
         <FormRow label="데이터센터">
-          <select name="datacenter" required value={dcId} onChange={(e) => setDcId(e.target.value)}>
-            {datacenters.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+          <Select
+            block
+            name="datacenter"
+            label="데이터센터"
+            value={dcId}
+            onChange={setDcId}
+            options={datacenters.map((d) => ({ value: d.id, label: d.name, hint: d.location }))}
+          />
         </FormRow>
         <FormRow label="구역">
-          <select name="zone" required defaultValue={rack?.zone} key={dcId}>
-            {zones.map((z) => (
-              <option key={z}>{z}</option>
-            ))}
-          </select>
+          <Select block name="zone" label="구역" defaultValue={rack?.zone} key={dcId} options={zones} />
         </FormRow>
       </FormCols>
       <FormCols>
@@ -169,11 +179,14 @@ export function HostPlaceForm({ open, onClose, host }: Common & { host: string }
       }}
     >
       <FormRow label="Rack">
-        <select name="rack" required defaultValue={current?.rack} autoFocus>
-          {racks.map((r) => (
-            <option key={r.id} value={r.id}>{`${datacenterOf(r.datacenter)?.name} ${r.zone} · ${r.id}`}</option>
-          ))}
-        </select>
+        <Select
+          block
+          name="rack"
+          label="Rack"
+          defaultValue={current?.rack}
+          autoFocus
+          options={racks.map((r) => ({ value: r.id, label: r.id, hint: `${datacenterOf(r.datacenter)?.name} · ${r.zone}` }))}
+        />
       </FormRow>
       <FormRow label="시작 U 위치" hint="장비의 가장 아래 칸 번호입니다. 이 Host는 4U를 차지합니다.">
         <input name="u" type="number" required min={1} max={60} step={1} defaultValue={current?.u} />
@@ -184,12 +197,16 @@ export function HostPlaceForm({ open, onClose, host }: Common & { host: string }
 
 const kinds: { value: RackDevice["kind"]; label: string }[] = [
   { value: "switch", label: "스위치" },
+  { value: "storage", label: "스토리지" },
   { value: "pdu", label: "PDU" },
   { value: "etc", label: "기타" },
 ];
 
 /** 스위치, PDU 같은 Host 가 아닌 장비를 Rack 에 추가한다. */
-export function DeviceForm({ open, onClose, rack }: Common & { rack: string }) {
+/** rack 을 주지 않으면 Rack 을 고르는 칸이 나온다. kind 를 주면 종류가 그 값으로 고정된다. */
+export function DeviceForm({ open, onClose, rack, kind }: Common & { rack?: string; kind?: RackDevice["kind"] }) {
+  useInfra();
+  const kindName = kinds.find((k) => k.value === kind)?.label;
   const [error, setError] = useState<string | null>(null);
   const close = () => {
     setError(null);
@@ -198,39 +215,45 @@ export function DeviceForm({ open, onClose, rack }: Common & { rack: string }) {
   return (
     <Dialog
       open={open}
-      title={`Rack ${rack} 장비 추가`}
-      submitLabel="추가"
+      title={rack ? `Rack ${rack} 장비 추가` : `${kindName ?? "장비"} 등록`}
+      submitLabel={rack ? "추가" : "등록"}
       error={error}
       onClose={close}
       onSubmit={(data) => {
-        const failed = addDevice(rack, {
+        const failed = addDevice(rack ?? text(data, "rack"), {
           label: text(data, "label"),
-          kind: text(data, "kind") as RackDevice["kind"],
-          u: Number(data.get("u")),
+          kind: kind ?? (text(data, "kind") as RackDevice["kind"]),
           size: Number(data.get("size")),
+          u: Number(data.get("u")),
         });
         if (failed) setError(failed);
         else close();
       }}
     >
-      <FormRow label="장비 이름" hint="GPU Host는 Host 상세의 위치 수정에서 배치합니다.">
-        <input name="label" required maxLength={40} placeholder="예: tor-a11-3 · 100G Eth" autoFocus />
+      <FormRow label="장비 이름" hint={kind ? "이름 뒤에 ' · 사양'을 붙이면 사양으로 표시됩니다." : "GPU Host는 Host 상세의 위치 수정에서 배치합니다."}>
+        <input name="label" required maxLength={40} placeholder={kind === "storage" ? "예: stor-a11-2 · NVMe 24베이" : "예: tor-a11-3 · 100G Eth"} autoFocus />
       </FormRow>
       <FormCols>
-        <FormRow label="종류">
-          <select name="kind" required>
-            {kinds.map((k) => (
-              <option key={k.value} value={k.value}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        </FormRow>
+        {!rack && (
+          <FormRow label="Rack">
+            <Select
+              block
+              name="rack"
+              label="Rack"
+              options={racks.map((r) => ({ value: r.id, label: r.id, hint: `${datacenterOf(r.datacenter)?.name} · ${r.zone}` }))}
+            />
+          </FormRow>
+        )}
+        {!kind && (
+          <FormRow label="종류">
+            <Select block name="kind" label="종류" options={kinds.map((k) => ({ value: k.value, label: k.label }))} />
+          </FormRow>
+        )}
         <FormRow label="시작 U 위치">
           <input name="u" type="number" required min={1} max={60} step={1} />
         </FormRow>
         <FormRow label="크기 (U)">
-          <input name="size" type="number" required min={1} max={20} step={1} defaultValue={1} />
+          <input name="size" type="number" required min={1} max={20} step={1} defaultValue={kind === "storage" ? 2 : 1} />
         </FormRow>
       </FormCols>
     </Dialog>

@@ -1,10 +1,29 @@
+import { gpuPath } from "@/mocks/gpus";
 // 목업 화면: 값이 코드에 직접 들어 있다. 실제 데이터로 바꿀 때는 pages/NodesPage.tsx 처럼 API 훅을 거친다.
 import { useParams } from "react-router";
-import { HostTabs, Button, Chip, DataTable, KV, Mono, Note, Num, NumaBox, Page, Panel, Row, Split, Status, Tiles, Tab, TabPanel } from "@/components";
+import {
+  HostTabs,
+  Button,
+  DataTable,
+  KV,
+  Mono,
+  Note,
+  Num,
+  Page,
+  Panel,
+  Split,
+  Status,
+  Tiles,
+  Tab,
+  TabPanel,
+  TopologyDiagram,
+  type TopoDevice,
+} from "@/components";
 import { trailTo } from "@/mocks/infra";
 
 export default function HostTopologyPage() {
   const { hostId = "gpu-node-01" } = useParams();
+  const gpu = (i: number): TopoDevice => ({ name: `GPU ${i}`, kind: "gpu", link: "Gen5 x16", to: gpuPath(hostId, i) });
   return (
     <Page
       title={hostId}
@@ -46,64 +65,38 @@ export default function HostTopologyPage() {
       >
         <TabPanel>
           <Tab label="토폴로지">
-            <Row>
-              <NumaBox
-                node={0}
-                cpus="0-47, 96-143"
-                memory="512 GiB"
-                groups={[
-                  {
-                    title: "PCIe Root 0000:16 · Switch",
-                    items: (
-                      <>
-                        <Chip kind="blue">GPU 0</Chip>
-                        <Chip kind="blue">GPU 1</Chip>
-                        <Chip>mlx5_0 · 200G</Chip>
-                      </>
-                    ),
-                  },
-                  {
-                    title: "PCIe Root 0000:36 · Switch",
-                    items: (
-                      <>
-                        <Chip kind="blue">GPU 2</Chip>
-                        <Chip kind="blue">GPU 3</Chip>
-                        <Chip>nvme0n1</Chip>
-                        <Chip>nvme1n1</Chip>
-                      </>
-                    ),
-                  },
-                ]}
-              />
-              <NumaBox
-                node={1}
-                cpus="48-95, 144-191"
-                memory="512 GiB"
-                groups={[
-                  {
-                    title: "PCIe Root 0000:98 · Switch",
-                    items: (
-                      <>
-                        <Chip kind="blue">GPU 4</Chip>
-                        <Chip kind="warn">GPU 5 · Gen4 x8</Chip>
-                        <Chip>mlx5_1 · 200G</Chip>
-                      </>
-                    ),
-                  },
-                  {
-                    title: "PCIe Root 0000:b8 · Switch",
-                    items: (
-                      <>
-                        <Chip kind="blue">GPU 6</Chip>
-                        <Chip kind="blue">GPU 7</Chip>
-                        <Chip>nvme2n1</Chip>
-                        <Chip>nvme3n1</Chip>
-                      </>
-                    ),
-                  },
-                ]}
-              />
-            </Row>
+            <TopologyDiagram
+              numas={[
+                {
+                  name: "NUMA Node 0",
+                  cpus: "0-47, 96-143",
+                  memory: "512 GiB",
+                  roots: [
+                    { name: "0000:16", devices: [gpu(0), gpu(1), { name: "mlx5_0 · 200G", kind: "nic", link: "Gen5 x16" }] },
+                    {
+                      name: "0000:36",
+                      devices: [gpu(2), gpu(3), { name: "nvme0n1", kind: "nvme", link: "Gen4 x4" }, { name: "nvme1n1", kind: "nvme", link: "Gen4 x4" }],
+                    },
+                  ],
+                },
+                {
+                  name: "NUMA Node 1",
+                  cpus: "48-95, 144-191",
+                  memory: "512 GiB",
+                  roots: [
+                    {
+                      name: "0000:98",
+                      devices: [gpu(4), { ...gpu(5), link: "Gen4 x8", degraded: true }, { name: "mlx5_1 · 200G", kind: "nic", link: "Gen5 x16" }],
+                    },
+                    {
+                      name: "0000:b8",
+                      devices: [gpu(6), gpu(7), { name: "nvme2n1", kind: "nvme", link: "Gen4 x4" }, { name: "nvme3n1", kind: "nvme", link: "Gen4 x4" }],
+                    },
+                  ],
+                },
+              ]}
+            />
+            <Note>선은 PCIe 링크입니다. 주황 점선은 최대 속도보다 낮게 연결된 링크입니다.</Note>
           </Tab>
           <Tab label="PCIe Link 상태">
             <DataTable

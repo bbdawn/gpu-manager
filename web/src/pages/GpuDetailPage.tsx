@@ -1,5 +1,5 @@
 // 목업 화면: 값이 코드에 직접 들어 있다. 실제 데이터로 바꿀 때는 pages/NodesPage.tsx 처럼 API 훅을 거친다.
-import { Button, DataTable, Dim, Grid, KV, L, Mono, Note, Num, Page, Panel, Spark, Split, Status, Tab, TabPanel, Tiles } from "@/components";
+import { Button, DataTable, Dim, Grid, KV, L, Mono, Note, Num, Page, Panel, Spark, Split, Status, Tab, TabPanel, Tiles, HBars } from "@/components";
 import { useParams } from "react-router";
 import { gpuCard, parseGpuId } from "@/mocks/gpus";
 import { hostOf, trailTo } from "@/mocks/infra";
@@ -162,6 +162,21 @@ export default function GpuDetailPage() {
         </Panel>
         <TabPanel>
           <Tab label="GPU 프로세스">
+            {!xid &&
+              (() => {
+                const used = mine.map((w) => ({ w, gib: parseFloat(w.memory) })).filter((x) => !Number.isNaN(x.gib));
+                const sum = used.reduce((n, x) => n + x.gib, 0);
+                return used.length ? (
+                  <HBars
+                    label="프로세스별 GPU 메모리"
+                    max={card.cap}
+                    items={[
+                      ...used.map((x) => ({ label: x.w.name, value: x.gib, text: `${x.gib} GiB` })),
+                      { label: "여유", value: Math.max(card.cap - sum, 0), text: `${Math.max(card.cap - sum, 0).toFixed(1)} / ${card.cap} GiB`, rest: true },
+                    ]}
+                  />
+                ) : null;
+              })()}
             <DataTable
               minWidth={600}
               columns={[

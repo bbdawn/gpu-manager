@@ -1,5 +1,6 @@
+import { Spark } from "@/charts/Spark";
 // 목업 화면: 값이 코드에 직접 들어 있다. 실제 데이터로 바꿀 때는 pages/NodesPage.tsx 처럼 API 훅을 거친다.
-import { Bar, Button, Checklist, DataTable, L, Num, Page, Panel, Split, Status, Tiles } from "@/components";
+import { Bar, Button, Checklist, DataTable, L, Num, Page, Panel, Split, Status, Tiles, GpuFleetMap } from "@/components";
 
 export default function DashboardPage() {
   return (
@@ -84,6 +85,9 @@ export default function DashboardPage() {
                 ]}
               />
             </Panel>
+            <Panel title="할당률 추이">
+              <Spark label="전체 할당률 (7일)" unit="%" values={[61, 62, 64, 63, 66, 67, 68]} axis={["7일 전", "오늘"]} />
+            </Panel>
             <Panel title="관리 단위">
               <DataTable
                 minWidth={300}
@@ -93,18 +97,21 @@ export default function DashboardPage() {
                   { name: "확인 필요", weight: 36 },
                 ]}
                 rows={[
-                  [<L to="/datacenter">Data Center</L>, "3", <Status kind="ok">없음</Status>],
+                  [<L to="/datacenter">데이터센터</L>, "3", <Status kind="ok">없음</Status>],
                   [<L to="/datacenter">Rack</L>, "5", <Status kind="bad">5</Status>],
-                  [<L to="/hosts">Node / Host</L>, "8", <Status kind="bad">6</Status>],
-                  [<L to="/gpus">GPU Card</L>, "54", <Status kind="bad">3</Status>],
-                  [<L to="/allocation">GPU Resource</L>, "236", <Status kind="warn">7</Status>],
-                  [<L to="/workloads">Workload / VM</L>, "66", <Status kind="warn">5</Status>],
+                  [<L to="/hosts">Host</L>, "8", <Status kind="bad">6</Status>],
+                  [<L to="/gpus">GPU 카드</L>, "54", <Status kind="bad">3</Status>],
+                  [<L to="/allocation">GPU 자원</L>, "236", <Status kind="warn">7</Status>],
+                  [<L to="/workloads">Workload · VM</L>, "66", <Status kind="warn">5</Status>],
                 ]}
               />
             </Panel>
           </>
         }
       >
+        <Panel title="GPU 현황 지도">
+          <GpuFleetMap />
+        </Panel>
         <Panel title="사이트별 GPU 할당">
           <DataTable
             minWidth={640}

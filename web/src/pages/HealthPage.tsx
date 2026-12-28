@@ -1,5 +1,5 @@
 // 목업 화면: 값이 코드에 직접 들어 있다. 실제 데이터로 바꿀 때는 pages/NodesPage.tsx 처럼 API 훅을 거친다.
-import { Bar, Button, Checklist, DataTable, Dim, KV, L, Num, Page, Panel, Split, Status, Tiles, Toolbar, Tab, TabPanel } from "@/components";
+import { Bar, Button, Checklist, DataTable, Dim, KV, L, Num, Page, Panel, Split, Status, Tiles, Toolbar, Tab, TabPanel, GpuFleetMap } from "@/components";
 
 export default function HealthPage() {
   return (
@@ -38,6 +38,9 @@ export default function HealthPage() {
           </>
         }
       >
+        <Panel title="GPU 온도 지도">
+          <GpuFleetMap initial="temp" />
+        </Panel>
         <TabPanel>
           <Tab label="GPU Health">
             <Toolbar placeholder="Host 또는 GPU를 입력해 주세요." chips={["전체", "주의 · 장애만"]} />
