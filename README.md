@@ -195,9 +195,67 @@ export GPU_MANAGER_OPENSTACK_OPENRC=/절대/경로/openrc
 별도 명시된 라이선스가 없는 사적 저작물(All rights reserved)입니다.
 소스 열람은 가능하나, 저작권자의 명시적 허가 없이 복제·수정·재배포·상업적 이용을 할 수 없습니다.
 
+## 여러 노드 조회 (gpu-server)
+
+`gpu-server`는 여러 GPU 노드의 상태를 모아 웹 화면과 API로 보여주는 서버입니다. 지금은 **조회만** 합니다. 생성·삭제 같은 제어는 아직 TUI에서만 합니다.
+
+실제 데이터를 쓰는 화면은 다음과 같습니다. 나머지 화면은 예시 데이터이고, 화면 왼쪽 위에 어느 쪽인지 표시됩니다.
+
+| 화면 | 보여주는 것 | 대응하는 TUI 기능 |
+|---|---|---|
+| 연동 · 보안 > 노드 접속 | 노드 등록, 접속 경로, 수집 데이터 | (없음) |
+| GPU 자원 > GPU 목록 | 전 노드의 GPU, 사용 방식, 메모리·사용률·온도·전력 | GPU 목록 |
+| 가상화 > Passthrough | NVIDIA PCI 장치의 커널 드라이버·IOMMU 그룹, 장치에 맞춘 Nova 설정 | Passthrough 조회, 설정 가이드 |
+| 가상화 > MIG | GPU별 MIG 모드, Instance, 생성 가능한 Profile | MIG Profile·Instance 조회 |
+| 가상화 > 정합성 | mdev 장치와 미연결(orphan) 여부, 정리 명령 | mdev orphan 탐지 |
+
+```
+[브라우저] ── http://127.0.0.1:8080 ── [gpu-server + SQLite]
+                                          │ ssh (이 장비의 ~/.ssh/config, ssh-agent, ProxyJump 사용)
+                                          ▼
+                                     [GPU 노드] gpu-manager json inventory
+```
+
+- 노드에는 상주 프로세스가 없습니다. 서버가 60초마다 SSH로 `gpu-manager json inventory`를 실행해 JSON을 받습니다.
+- 서버는 SSH 키나 비밀번호를 보관하지 않습니다. 터미널에서 `ssh <대상>`이 비밀번호 없이 되는 대상만 등록할 수 있습니다.
+- 로그인이 아직 없어서 `127.0.0.1`에서만 접속을 받습니다. 다른 주소로는 시작되지 않습니다.
+- 실제 GPU 장비에서는 아직 검증하지 않았습니다.
+
+### 빌드와 실행
+
+```bash
+# 1. 화면을 빌드해 서버에 내장 (Node 필요)
+cd web && npm install && npm run build:server && cd ..
+go build -tags embedweb -o gpu-server ./cmd/gpu-server     # cgo 불필요
+
+# 2. 실행
+./gpu-server                      # http://127.0.0.1:8080
+./gpu-server -db ./gpu-server.db  # DB 파일 위치 지정 (기본: 사용자 설정 디렉터리)
+```
+
+각 GPU 노드에는 이 저장소의 `gpu-manager`(위 "빌드" 참고)를 올려 둡니다. 화면의 **연동 · 보안 > 노드 접속 > 노드 등록**에서 다음을 입력합니다.
+
+| 항목 | 예 | 설명 |
+|---|---|---|
+| 노드 이름 | `gpu-node-01` | 화면에 표시할 이름 |
+| SSH 접속 대상 | `gpu-node-01`, `ops@10.20.1.11` | `~/.ssh/config`의 Host 이름 또는 user@host. 서버와 같은 장비면 `local` |
+| 실행 명령 | `sudo -n /usr/local/bin/gpu-manager` | 노드에서 gpu-manager를 실행하는 명령. mdev와 VM 연결까지 보려면 root 권한 필요 |
+
+노드에서 직접 확인하려면 `gpu-manager json inventory`를 실행합니다. GPU, MIG 프로파일·인스턴스, NVIDIA PCI 장치(vfio-pci 포함), mdev가 JSON으로 나옵니다.
+
+### GPU 없이 돌려 보기
+
+`GPU_MANAGER_MOCK=dgxa100`을 주면 gpu-manager가 실제 드라이버 대신 가짜 A100 8장을 보고합니다. sysfs가 없는 장비(맥 등)에서는 화면 확인용으로 가짜 PCI 장치(vfio-pci 2장, 미바인딩 1장)와 mdev 3개도 함께 보고합니다. 수집된 값에는 출처가 `mock`으로 표시됩니다.
+
+```bash
+go build -o gpu-manager .
+GPU_MANAGER_MOCK=dgxa100 ./gpu-server
+# 노드 등록: 접속 대상 local, 실행 명령 /절대/경로/gpu-manager
+```
+
 ## 웹 화면 (web/)
 
-다중 Host 관리용 웹 화면의 목업입니다. React + TypeScript + Vite로 만든 정적 SPA이며, 지금은 예시 데이터로만 동작합니다.
+다중 Host 관리용 웹 화면입니다. React + TypeScript + Vite로 만든 정적 SPA이며, `npm run dev`와 `npm run build`는 예시 데이터로만 동작합니다.
 
 ```bash
 cd web
@@ -207,5 +265,5 @@ npm run build    # 결과물: web/dist
 ```
 
 - 화면 23장은 `web/src/pages`에 있고, 대부분 값이 코드에 직접 들어 있는 목업입니다.
-- `노드 접속` 화면만 API 계층(`web/src/api`)과 목업 응답(`web/src/mocks`)을 거칩니다. 다른 화면을 실제 데이터로 바꿀 때 이 구조를 따릅니다.
-- `VITE_API_MOCK=false npm run dev`로 실행하면 `/api` 요청을 `localhost:8080`으로 넘깁니다. 서버는 아직 없습니다.
+- 목업 모드에서는 `노드 접속` 화면만 API 계층(`web/src/api`)과 목업 응답(`web/src/mocks`)을 거칩니다. 다른 화면을 실제 데이터로 바꿀 때 이 구조를 따릅니다.
+- `npm run dev:server`로 실행하면 `/api` 요청을 `localhost:8080`의 gpu-server로 넘깁니다. 이때 위 "여러 노드 조회" 표의 화면(`web/src/pages/live`)이 실제 데이터를 쓰고, 나머지 화면은 예시 데이터입니다(화면 왼쪽 위에 표시됩니다).

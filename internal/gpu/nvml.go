@@ -34,7 +34,7 @@ type NVMLInfo struct {
 // withNVML initializes NVML, runs fn, and shuts NVML down.
 // 드라이버가 없거나 libnvidia-ml.so.1 을 못 찾으면 에러를 반환한다 (panic 없음).
 func withNVML(fn func(lib nvml.Interface) error) error {
-	lib := nvml.New()
+	lib := openNVML()
 	if ret := lib.Init(); ret != nvml.SUCCESS {
 		if ret == nvml.ERROR_LIBRARY_NOT_FOUND {
 			return fmt.Errorf("NVML 초기화 실패: libnvidia-ml.so.1 을 찾을 수 없습니다 (NVIDIA 드라이버 설치 확인)")
@@ -43,6 +43,24 @@ func withNVML(fn func(lib nvml.Interface) error) error {
 	}
 	defer lib.Shutdown()
 	return fn(lib)
+}
+
+// openNVML returns the real library, or the fake one when GPU_MANAGER_MOCK asks for it.
+func openNVML() nvml.Interface {
+	if mockRequested() {
+		// mock 디바이스는 v2 프로파일 조회를 지원하지 않는다. 파생 이름을 쓴다.
+		migProfileNameV2 = func(nvml.Device, int) (string, bool) { return "", false }
+		return newMockNVML()
+	}
+	return nvml.New()
+}
+
+// nvmlSource names where GPU data came from, for inventory.Report.Source.
+func nvmlSource() string {
+	if mockRequested() {
+		return "mock"
+	}
+	return "nvml"
 }
 
 // GetNVMLInfo returns driver version and per-GPU info via NVML.
